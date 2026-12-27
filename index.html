@@ -1754,10 +1754,69 @@
             if (scheduleBody) {
                 scheduleBody.innerHTML = filtered.map(s => {
                     const acc = appData.accounts.find(a => a.id === s.accountId);
-                    return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5 font-bold">매달 ${s.day}일</td><td class="p-2.5">${getAccountOwnerBadge(s.owner)}</td><td class="p-2.5 font-bold text-indigo-600">${s.category || '기타'}</td><td class="p-2.5 font-bold text-slate-800">${s.title}</td><td class="p-2.5 font-semibold text-slate-600">${acc ? `[${acc.bank || ''}] ${acc.name}` : '-'}</td><td class="p-2.5 text-right font-black text-rose-600">${s.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSchedule(${s.id})" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+                    return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5 font-bold cursor-pointer" ondblclick="editScheduleField(${s.id}, 'day', this)" title="더블클릭하여 날짜 수정">매달 ${s.day}일</td><td class="p-2.5">${getAccountOwnerBadge(s.owner)}</td><td class="p-2.5 font-bold text-indigo-600">${s.category || '기타'}</td><td class="p-2.5 font-bold text-slate-800">${s.title}</td><td class="p-2.5 font-semibold text-slate-600">${acc ? `[${acc.bank || ''}] ${acc.name}` : '-'}</td><td class="p-2.5 text-right font-black text-rose-600 cursor-pointer" ondblclick="editScheduleField(${s.id}, 'amount', this)" title="더블클릭하여 금액 수정">${s.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSchedule(${s.id})" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
                 }).join('');
                 makeTableDraggable('schedule-table-body', appData.schedules, renderSchedules);
             }
+        }
+
+
+        function editScheduleField(id, field, cellEl) {
+            const item = (appData.schedules || []).find(s => s.id === id);
+            if (!item || !cellEl) return;
+            if (cellEl.querySelector('input')) return;
+            const tr = cellEl.closest('tr');
+            if (tr) {
+                tr.setAttribute('data-editing', 'true');
+                tr.setAttribute('draggable', 'false');
+            }
+            const input = document.createElement('input');
+            input.type = 'number';
+            if (field === 'day') {
+                input.min = '1';
+                input.max = '31';
+                input.value = item.day;
+                input.className = 'w-20 border border-indigo-400 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900 focus:outline-none';
+            } else {
+                input.value = item.amount;
+                input.className = 'w-28 border border-indigo-400 rounded px-1.5 py-0.5 text-xs font-black bg-white text-rose-600 text-right focus:outline-none';
+            }
+
+            let committed = false;
+            const commit = () => {
+                if (committed) return;
+                committed = true;
+                const val = parseFloat(input.value);
+                if (field === 'day') {
+                    if (!isNaN(val) && val >= 1 && val <= 31) {
+                        item.day = Math.round(val);
+                    }
+                } else {
+                    if (!isNaN(val) && val >= 0) {
+                        item.amount = val;
+                    }
+                }
+                saveDataSync();
+                renderSchedules();
+                renderCalendar();
+                calculateMonthlySummary();
+            };
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commit();
+                } else if (e.key === 'Escape') {
+                    committed = true;
+                    renderSchedules();
+                }
+            });
+            input.addEventListener('blur', commit);
+
+            cellEl.innerHTML = '';
+            cellEl.appendChild(input);
+            input.focus();
+            input.select();
         }
 
         function addScheduleItem() {
