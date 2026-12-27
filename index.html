@@ -188,6 +188,22 @@
             </div>
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <h3 class="text-sm font-black text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-indigo-600"></i> 추이 조회 기간 설정
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <input type="month" id="am-trend-start-month" value="2026-01" onchange="onAssetTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none">
+                        <span class="text-slate-400 font-bold">~</span>
+                        <input type="month" id="am-trend-end-month" value="2026-12" onchange="onAssetTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none">
+                        <button type="button" onclick="setAssetTrendPreset('3m')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">최근 3개월</button>
+                        <button type="button" onclick="setAssetTrendPreset('6m')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">최근 6개월</button>
+                        <button type="button" onclick="setAssetTrendPreset('all')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">전체</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3">
                 <h3 class="text-sm font-black text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2">
                     <i class="fa-solid fa-chart-column text-sky-600"></i> 월별 수입액 / 저축액 추이
                 </h3>
@@ -225,8 +241,6 @@
                 </button>
             </div>
 
-            </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
                     <span class="text-xs font-semibold text-slate-500 block">총 수입 (월급 + 부수입)</span>
@@ -255,7 +269,7 @@
                         <i class="fa-solid fa-piggy-bank text-indigo-500 text-xs"></i>
                     </div>
                     <div class="text-lg sm:text-xl font-extrabold text-indigo-950" id="sum-net-income">0 원</div>
-                    <p class="text-[11px] text-slate-400 font-medium">공통 생활비 + 개인 용돈 제외</p>
+                    <p class="text-[11px] text-slate-400 font-medium">총 수입 - 통장 쪼개기 합계</p>
                 </div>
             </div>
 
@@ -579,28 +593,31 @@
 
 
 
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-center text-xs">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
                 <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
                     <span class="text-slate-500 block font-semibold">총 수입</span>
-                    <span class="text-sm sm:text-base font-black text-slate-800" id="rev-total-income">0 원</span>
+                    <span class="text-sm sm:text-base font-black text-slate-800 block" id="rev-total-income">0 원</span>
+                    <span class="text-[10px] font-bold text-slate-400" id="rev-total-income-rate">100.0 %</span>
                 </div>
                 <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="text-slate-500 block font-semibold">총 지출</span>
-                    <span class="text-sm sm:text-base font-black text-rose-600" id="rev-total-expense">0 원</span>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="text-slate-500 block font-semibold">저축 (저축률)</span>
+                    <span class="text-slate-500 block font-semibold">실제 저축</span>
                     <span class="text-sm sm:text-base font-black text-emerald-600 block" id="rev-savings-amount">0 원</span>
-                    <span class="text-[10px] font-bold text-emerald-500" id="rev-savings-rate">0 %</span>
+                    <span class="text-[10px] font-bold text-emerald-500" id="rev-savings-rate">0.0 %</span>
                 </div>
                 <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="text-slate-500 block font-semibold">지출 (지출률)</span>
-                    <span class="text-sm sm:text-base font-black text-amber-600 block" id="rev-expense-amount">0 원</span>
-                    <span class="text-[10px] font-bold text-amber-500" id="rev-expense-rate">0 %</span>
+                    <span class="text-slate-500 block font-semibold">총 고정 지출</span>
+                    <span class="text-sm sm:text-base font-black text-indigo-600 block" id="rev-fixed-expense-amount">0 원</span>
+                    <span class="text-[10px] font-bold text-indigo-500" id="rev-fixed-expense-rate">0.0 %</span>
                 </div>
-                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm col-span-2 md:col-span-1">
+                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-slate-500 block font-semibold">총 변동 지출</span>
+                    <span class="text-sm sm:text-base font-black text-amber-600 block" id="rev-variable-expense-amount">0 원</span>
+                    <span class="text-[10px] font-bold text-amber-500" id="rev-variable-expense-rate">0.0 %</span>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
                     <span class="text-slate-500 block font-semibold">전월 대비 순자산 증감</span>
-                    <span class="text-sm sm:text-base font-black text-navy-900" id="rev-net-growth">+0 원</span>
+                    <span class="text-sm sm:text-base font-black text-slate-800 block" id="rev-net-asset-diff">0 원</span>
+                    <span class="text-[10px] font-bold text-slate-400" id="rev-net-asset-diff-rate">0.0 %</span>
                 </div>
             </div>
 
@@ -654,12 +671,19 @@
                 </div>
 
                 <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 sm:px-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-bold text-slate-700 mr-1">대상 월 선택:</span>
-                        <input type="month" id="review-target-month-picker" value="2026-10" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button onclick="addReviewComparisonMonth()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1">+ 비교에 추가</button>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="font-bold text-slate-700 mr-1">기간 설정:</span>
+                        <input type="month" id="review-trend-start-month" value="2026-01" onchange="onReviewTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <span class="text-slate-400 font-bold">~</span>
+                        <input type="month" id="review-trend-end-month" value="2026-12" onchange="onReviewTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="flex items-center gap-1 ml-1">
+                            <button type="button" onclick="setReviewTrendPreset('3m')" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">3개월</button>
+                            <button type="button" onclick="setReviewTrendPreset('6m')" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">6개월</button>
+                            <button type="button" onclick="setReviewTrendPreset('1y')" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">1년</button>
+                            <button type="button" onclick="setReviewTrendPreset('all')" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">전체</button>
+                        </div>
                     </div>
-                    <div id="review-selected-month-chips" class="flex flex-wrap items-center gap-2"></div>
+                    
                 </div>
 
                 <div class="h-80 relative pt-2">
@@ -1481,8 +1505,57 @@
             Chart.register(barValueLabelPlugin);
         }
 
+        function getAssetTrendMonths() {
+            const startEl = document.getElementById('am-trend-start-month');
+            const endEl = document.getElementById('am-trend-end-month');
+            const allKeys = Array.from(new Set([
+                ...Object.keys(monthlyDataMap || {}),
+                ...((appData.assetHistory || []).map(h => h.month).filter(Boolean)),
+                currentMonth
+            ])).filter(m => /^\d{4}-\d{2}$/.test(m)).sort();
+
+            if (!allKeys.length) return [currentMonth];
+
+            let startVal = startEl && startEl.value ? startEl.value : allKeys[0];
+            let endVal = endEl && endEl.value ? endEl.value : allKeys[allKeys.length - 1];
+            if (startVal > endVal) {
+                const tmp = startVal;
+                startVal = endVal;
+                endVal = tmp;
+                if (startEl) startEl.value = startVal;
+                if (endEl) endEl.value = endVal;
+            }
+            const filtered = allKeys.filter(m => m >= startVal && m <= endVal);
+            return filtered.length ? filtered : [startVal];
+        }
+
+        function onAssetTrendPeriodChange() {
+            renderAssetManagementCharts();
+        }
+
+        function setAssetTrendPreset(preset) {
+            const startEl = document.getElementById('am-trend-start-month');
+            const endEl = document.getElementById('am-trend-end-month');
+            const allKeys = Array.from(new Set([
+                ...Object.keys(monthlyDataMap || {}),
+                ...((appData.assetHistory || []).map(h => h.month).filter(Boolean)),
+                currentMonth
+            ])).filter(m => /^\d{4}-\d{2}$/.test(m)).sort();
+            if (!allKeys.length) return;
+            const endMonth = allKeys[allKeys.length - 1];
+            let startMonth = allKeys[0];
+            if (preset === '3m') {
+                startMonth = getAdjacentMonth(endMonth, -2);
+            } else if (preset === '6m') {
+                startMonth = getAdjacentMonth(endMonth, -5);
+            }
+            if (startEl) startEl.value = startMonth;
+            if (endEl) endEl.value = endMonth;
+            renderAssetManagementCharts();
+        }
+
         function renderAssetManagementCharts() {
-            const monthsKeys = ['2026-11', '2026-12'];
+            const monthsKeys = getAssetTrendMonths();
             const monthsShort = monthsKeys.map(m => formatDateShort(m));
             const isMatchOwner = (owner) => currentMode === 'euna' ? (owner === 'euna' || owner === 'common') : currentMode === 'taejun' ? owner === 'taejun' : true;
 
@@ -1659,7 +1732,10 @@
                 const owner = acc ? acc.owner : 'common';
                 return currentMode === 'euna' ? (owner === 'euna' || owner === 'common') : currentMode === 'taejun' ? owner === 'taejun' : true;
             });
-            const emergencyBalance = totalIn - filteredRules.reduce((sum, r) => sum + r.amount, 0);
+            const allSplitSum = (appData.splitRules || []).reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+            const splitSum = filteredRules.reduce((sum, r) => sum + r.amount, 0);
+            const surplusBalance = totalIn - fixed;
+            const emergencyBalance = totalIn - allSplitSum;
 
             document.getElementById('sum-total-income').innerText = `${totalIn.toLocaleString()} 원`;
             document.getElementById('sum-income-sub').innerText = `월급 ${sal.toLocaleString()} | 부수입 ${bon.toLocaleString()}`;
@@ -2054,6 +2130,12 @@
             if (!picker || !picker.value) return;
             picker.dataset.userPicked = 'true';
             if (!reviewCompareMonths.includes(picker.value)) { reviewCompareMonths.push(picker.value); reviewCompareMonths.sort(); }
+            const periodMonths = getReviewTrendMonths();
+            if (periodMonths.length) reviewCompareMonths = periodMonths;
+            const sEl = document.getElementById('review-trend-start-month');
+            const eEl = document.getElementById('review-trend-end-month');
+            if (sEl && !sEl.dataset.userSet && periodMonths.length) sEl.value = periodMonths[0];
+            if (eEl && !eEl.dataset.userSet && periodMonths.length) eEl.value = periodMonths[periodMonths.length - 1];
             renderReviewMonthChips(); renderReviewComparisonChart();
         }
 
@@ -2075,14 +2157,28 @@
             const bon = parseFloat(document.getElementById('input-bonus')?.value) || (md.bonus || 0);
 
             let totalIn = sal + bon;
+            const incomesArr = Array.isArray(md.incomes) ? md.incomes : [];
             if (currentMode !== 'all') {
-                const ownerInc = (md.incomes || []).filter(inc => isMatchOwner(inc.owner)).reduce((s, inc) => s + (inc.amount || 0), 0);
-                if (ownerInc > 0) {
-                    totalIn = ownerInc;
+                const exactIncomes = incomesArr.filter(inc => (inc.owner || 'common') === currentMode);
+                if (exactIncomes.length > 0) {
+                    totalIn = exactIncomes.reduce((s, inc) => s + (Number(inc.amount) || 0), 0);
                 } else {
                     const salOwner = md.salaryOwner || 'common';
                     const bonOwner = md.bonusOwner || 'common';
-                    totalIn = (isMatchOwner(salOwner) ? sal : 0) + (isMatchOwner(bonOwner) ? bon : 0);
+                    const fallbackSum = (salOwner === currentMode ? sal : 0) + (bonOwner === currentMode ? bon : 0);
+                    totalIn = fallbackSum > 0 ? fallbackSum : (sal + bon);
+                }
+            } else {
+                const summaryIncomes = incomesArr.filter(inc => inc.type === 'summary');
+                if (summaryIncomes.length > 0) {
+                    const byOwner = new Map();
+                    summaryIncomes.forEach(inc => {
+                        const k = inc.owner || 'common';
+                        byOwner.set(k, Number(inc.amount) || 0);
+                    });
+                    const curKey = 'common';
+                    if (sal + bon > 0) byOwner.set(curKey, sal + bon);
+                    totalIn = Array.from(byOwner.values()).reduce((s, v) => s + v, 0);
                 }
             }
 
@@ -2091,17 +2187,6 @@
             const variable = varExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
             const totalExp = fixed + variable;
 
-            document.getElementById('rev-total-income').innerText = `${totalIn.toLocaleString()} 원`;
-            document.getElementById('rev-total-expense').innerText = `${totalExp.toLocaleString()} 원`;
-            const revSavingsAmt = totalIn - totalExp;
-            const revSavAmtEl = document.getElementById('rev-savings-amount');
-            if (revSavAmtEl) revSavAmtEl.innerText = `${revSavingsAmt.toLocaleString()} 원`;
-            const revExpAmtEl = document.getElementById('rev-expense-amount');
-            if (revExpAmtEl) revExpAmtEl.innerText = `${totalExp.toLocaleString()} 원`;
-            document.getElementById('rev-savings-rate').innerText = `${totalIn > 0 ? ((revSavingsAmt / totalIn) * 100).toFixed(1) : 0} %`;
-            document.getElementById('rev-expense-rate').innerText = `${totalIn > 0 ? ((totalExp / totalIn) * 100).toFixed(1) : 0} %`;
-
-            // 목표 저축률 & 비상금/잉여금 기준 (변동 지출 전액이 비상금/잉여금에서 차감)
             const filteredRules = (appData.splitRules || []).filter(r => {
                 const acc = (appData.accounts || []).find(a => a.id === r.accountId);
                 const owner = acc ? acc.owner : 'common';
@@ -2110,6 +2195,51 @@
             const splitSum = filteredRules.reduce((sum, r) => sum + (r.amount || 0), 0);
             const targetEmergency = Math.max(0, totalIn - splitSum);
             const actualEmergency = targetEmergency - variable;
+
+            const totalSavingsRate = totalIn > 0 ? ((actualEmergency / totalIn) * 100) : 0;
+            const variableExpenseRate = totalIn > 0 ? ((variable / totalIn) * 100) : 0;
+            const fixedExpenseRate = totalIn > 0 ? ((fixed / totalIn) * 100) : 0;
+
+            document.getElementById('rev-total-income').innerText = `${totalIn.toLocaleString()} 원`;
+            const totalIncomeRateEl = document.getElementById('rev-total-income-rate');
+            if (totalIncomeRateEl) totalIncomeRateEl.innerText = `${totalIn > 0 ? '100.0 %' : '0.0 %'}`;
+
+            const revSavAmtEl = document.getElementById('rev-savings-amount');
+            if (revSavAmtEl) {
+                revSavAmtEl.innerText = `${actualEmergency.toLocaleString()} 원`;
+                revSavAmtEl.className = `text-sm sm:text-base font-black block ${actualEmergency < 0 ? 'text-rose-600' : 'text-emerald-600'}`;
+            }
+            const revSavRateEl = document.getElementById('rev-savings-rate');
+            if (revSavRateEl) {
+                revSavRateEl.innerText = `${totalSavingsRate.toFixed(1)} %`;
+                revSavRateEl.className = `text-[10px] font-bold ${totalSavingsRate < 0 ? 'text-rose-500' : 'text-emerald-500'}`;
+            }
+
+            const revFixAmtEl = document.getElementById('rev-fixed-expense-amount');
+            if (revFixAmtEl) revFixAmtEl.innerText = `${fixed.toLocaleString()} 원`;
+            const fixRateEl = document.getElementById('rev-fixed-expense-rate');
+            if (fixRateEl) fixRateEl.innerText = `${fixedExpenseRate.toFixed(1)} %`;
+
+            const revVarAmtEl = document.getElementById('rev-variable-expense-amount');
+            if (revVarAmtEl) revVarAmtEl.innerText = `${variable.toLocaleString()} 원`;
+            const varRateEl = document.getElementById('rev-variable-expense-rate');
+            if (varRateEl) varRateEl.innerText = `${variableExpenseRate.toFixed(1)} %`;
+
+            const prevMonthStr = getPrevMonth(currentMonth);
+            const currNetAsset = getModeNetAssetForMonth(currentMonth);
+            const prevNetAsset = getModeNetAssetForMonth(prevMonthStr);
+            const netAssetDiff = currNetAsset - prevNetAsset;
+            const netAssetDiffRate = prevNetAsset !== 0 ? ((netAssetDiff / Math.abs(prevNetAsset)) * 100) : 0;
+            const revDiffEl = document.getElementById('rev-net-asset-diff');
+            if (revDiffEl) {
+                revDiffEl.innerText = `${netAssetDiff >= 0 ? '+' : ''}${netAssetDiff.toLocaleString()} 원`;
+                revDiffEl.className = `text-sm sm:text-base font-black block ${netAssetDiff < 0 ? 'text-rose-600' : 'text-emerald-600'}`;
+            }
+            const revDiffRateEl = document.getElementById('rev-net-asset-diff-rate');
+            if (revDiffRateEl) {
+                revDiffRateEl.innerText = `${netAssetDiffRate >= 0 ? '+' : ''}${netAssetDiffRate.toFixed(1)} %`;
+                revDiffRateEl.className = `text-[10px] font-bold ${netAssetDiffRate < 0 ? 'text-rose-500' : 'text-emerald-500'}`;
+            }
             const gapAmount = targetEmergency - actualEmergency; // == variable
             const targetSavingsRate = totalIn > 0 ? ((targetEmergency / totalIn) * 100) : 0;
             const actualSavingsRate = totalIn > 0 ? ((actualEmergency / totalIn) * 100) : 0;
@@ -2149,6 +2279,71 @@
             if (typeof renderAccountBalances === 'function') renderAccountBalances();
             renderReviewMonthChips(); renderReviewComparisonChart(); loadReflectionInputsForCurrentMonth();
         }
+        
+        function getModeNetAssetForMonth(monthStr) {
+            if (typeof getAssetHistoryNetAsset === 'function') {
+                return getAssetHistoryNetAsset(monthStr, currentMode);
+            }
+            const hist = (appData.assetHistory || []).find(h => h.month === monthStr);
+            if (!hist) return 0;
+            if (currentMode === 'euna') return Number(hist.eunaFin || 0);
+            if (currentMode === 'taejun') return Number(hist.taejunFin || 0);
+            return Number(hist.eunaFin || 0) + Number(hist.taejunFin || 0) + Number(hist.commonFin || 0);
+        }
+
+        
+        function getReviewTrendMonths() {
+            const startEl = document.getElementById('review-trend-start-month');
+            const endEl = document.getElementById('review-trend-end-month');
+            const allKeys = Array.from(new Set([
+                ...Object.keys(monthlyDataMap || {}),
+                ...((appData.assetHistory || []).map(h => h.month).filter(Boolean)),
+                currentMonth
+            ])).filter(m => /^\d{4}-\d{2}$/.test(m)).sort();
+            let startVal = startEl?.value || '';
+            let endVal = endEl?.value || '';
+            if (!startVal && allKeys.length) startVal = allKeys[0];
+            if (!endVal && allKeys.length) endVal = allKeys[allKeys.length - 1];
+            if (startVal && endVal && startVal > endVal) { const tmp = startVal; startVal = endVal; endVal = tmp; }
+            let filtered = allKeys.filter(m => (!startVal || m >= startVal) && (!endVal || m <= endVal));
+            if (!filtered.length && currentMonth) filtered = [currentMonth];
+            return filtered;
+        }
+        function onReviewTrendPeriodChange() {
+            reviewCompareMonths = getReviewTrendMonths();
+            renderReviewMonthChips();
+            renderReviewComparisonChart();
+        }
+        function setReviewTrendPreset(preset) {
+            const startEl = document.getElementById('review-trend-start-month');
+            const endEl = document.getElementById('review-trend-end-month');
+            const allKeys = Array.from(new Set([
+                ...Object.keys(monthlyDataMap || {}),
+                ...((appData.assetHistory || []).map(h => h.month).filter(Boolean)),
+                currentMonth
+            ])).filter(m => /^\d{4}-\d{2}$/.test(m)).sort();
+            const anchor = endEl?.value || currentMonth || allKeys[allKeys.length - 1] || '2026-12';
+            const [ay, am] = anchor.split('-').map(Number);
+            const shiftMonth = (y, m, delta) => {
+                const d = new Date(y, (m - 1) + delta, 1);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            };
+            if (preset === 'all') {
+                if (startEl) startEl.value = allKeys[0] || '2026-01';
+                if (endEl) endEl.value = allKeys[allKeys.length - 1] || anchor;
+            } else if (preset === '3m') {
+                if (startEl) startEl.value = shiftMonth(ay, am, -2);
+                if (endEl) endEl.value = anchor;
+            } else if (preset === '6m') {
+                if (startEl) startEl.value = shiftMonth(ay, am, -5);
+                if (endEl) endEl.value = anchor;
+            } else if (preset === '1y') {
+                if (startEl) startEl.value = shiftMonth(ay, am, -11);
+                if (endEl) endEl.value = anchor;
+            }
+            onReviewTrendPeriodChange();
+        }
+
         function renderReviewComparisonChart() {
             const ctx = document.getElementById('review-comparison-chart');
             if (!ctx) return;
