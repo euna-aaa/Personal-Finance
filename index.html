@@ -1878,9 +1878,55 @@
             });
             body.innerHTML = filteredRules.map(rule => {
                 const acc = appData.accounts.find(a => a.id === rule.accountId);
-                return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5">${getAccountOwnerBadge(acc ? acc.owner : 'common')}</td><td class="p-2.5 font-bold text-indigo-600">${acc ? acc.bank : '-'}</td><td class="p-2.5 font-bold text-slate-800">${acc ? acc.name : (rule.purpose || '-')}</td><td class="p-2.5 text-right font-extrabold text-emerald-700">${rule.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSplitRule('${rule.id}')" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+                return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5">${getAccountOwnerBadge(acc ? acc.owner : 'common')}</td><td class="p-2.5 font-bold text-indigo-600">${acc ? acc.bank : '-'}</td><td class="p-2.5 font-bold text-slate-800">${acc ? acc.name : (rule.purpose || '-')}</td><td class="p-2.5 text-right font-extrabold text-emerald-700 cursor-pointer" ondblclick="editSplitRuleAmount('${rule.id}', this)" title="더블클릭하여 이체 금액 수정">${rule.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSplitRule('${rule.id}')" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
             }).join('');
             makeTableDraggable('split-rules-list-body', appData.splitRules, renderSplitRules);
+        }
+
+
+        function editSplitRuleAmount(ruleId, cellEl) {
+            const rule = (appData.splitRules || []).find(r => r.id === ruleId);
+            if (!rule || !cellEl) return;
+            if (cellEl.querySelector('input')) return;
+            const tr = cellEl.closest('tr');
+            if (tr) {
+                tr.setAttribute('data-editing', 'true');
+                tr.setAttribute('draggable', 'false');
+            }
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.value = rule.amount;
+            input.className = 'w-28 border border-emerald-500 rounded px-1.5 py-0.5 text-xs font-extrabold bg-white text-emerald-700 text-right focus:outline-none';
+
+            let committed = false;
+            const commit = () => {
+                if (committed) return;
+                committed = true;
+                const val = parseFloat(input.value);
+                if (!isNaN(val) && val >= 0) {
+                    rule.amount = val;
+                }
+                saveDataSync();
+                renderSplitRules();
+                calculateMonthlySummary();
+            };
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commit();
+                } else if (e.key === 'Escape') {
+                    committed = true;
+                    renderSplitRules();
+                }
+            });
+            input.addEventListener('blur', commit);
+
+            cellEl.innerHTML = '';
+            cellEl.appendChild(input);
+            input.focus();
+            input.select();
         }
 
         function addSplitRule() {
