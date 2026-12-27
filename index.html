@@ -280,11 +280,17 @@
                 <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">실수령 기본 월급 (원)</label>
-                        <input type="number" id="input-salary" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                        <div class="flex gap-2">
+                            <select id="input-salary-category" onchange="saveIncomeCategories()" class="w-36 shrink-0 bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-emerald-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 transition"></select>
+                            <input type="number" id="input-salary" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">부수입 / 상여금 / 성과급 (원)</label>
-                        <input type="number" id="input-bonus" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                        <div class="flex gap-2">
+                            <select id="input-bonus-category" onchange="saveIncomeCategories()" class="w-36 shrink-0 bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-emerald-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 transition"></select>
+                            <input type="number" id="input-bonus" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -662,11 +668,12 @@
             <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3 pb-1">
                     <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-column text-indigo-600"></i> 카테고리별 월간 지출 비교
+                        <i class="fa-solid fa-chart-column text-indigo-600"></i> 카테고리별 월간 비교
                     </h3>
                     <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200/70 text-xs font-bold">
                         <button onclick="setReviewExpenseType('variable')" id="rev-btn-var" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">변동 지출</button>
                         <button onclick="setReviewExpenseType('fixed')" id="rev-btn-fix" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition">고정 지출</button>
+                        <button onclick="setReviewExpenseType('income')" id="rev-btn-inc" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition">수입</button>
                     </div>
                 </div>
 
@@ -865,7 +872,16 @@
                     <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-tags text-indigo-600"></i> 카테고리 관리 (변동 지출 / 고정 지출 / 부채 구분)</h2>
                     <p class="text-[11px] text-slate-500 mt-0.5">추가/삭제한 카테고리는 월별 가계부, 고정 지출 일정, 부채 관리 탭에 즉시 반영됩니다.</p>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <!-- 수입 카테고리 -->
+                    <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
+                        <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-wallet"></i> 수입 카테고리</div>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="new-inc-cat-input" placeholder="예: 상여금" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none">
+                            <button onclick="addCategoryItem('incomeCategories', 'new-inc-cat-input')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button>
+                        </div>
+                        <div id="settings-inc-cats-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
                     <!-- 변동 지출 카테고리 -->
                     <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
                         <div class="font-bold text-amber-700 flex items-center gap-1.5"><i class="fa-solid fa-cart-shopping"></i> 변동 지출 카테고리</div>
@@ -972,6 +988,7 @@
             expenses: [
                 { id: 1793334493331, date: "2026-10-24", category: "생필품", accountId: "acc_1793332856223", title: "휴지 구매", amount: 20000, owner: "common" }
             ],
+            incomeCategories: ["월급", "부수입/상여금/성과급"],
             categories: ["생필품", "경조사", "집밥", "배달/외식/포장", "모임비 (친구/회사)", "데이트", "카페/간식", "기타"],
             fixedCategories: ["주담대 원리금", "아파트 관리비", "통신비", "보험료", "구독료", "교통비(톨비/유류비)", "취미 (수영)"],
             debtTypes: ["주담대", "신용대출", "기타부채"],
@@ -1141,6 +1158,7 @@
                 if (!appData.reflections) appData.reflections = {};
                 if (!appData.categories.includes('기타')) appData.categories.push('기타');
                 if (!appData.debtTypes || !appData.debtTypes.length) appData.debtTypes = ['주담대', '신용대출', '기타부채'];
+                if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
                 monthlyDataMap = savedMonthly ? JSON.parse(savedMonthly) : JSON.parse(JSON.stringify(defaultMonthlyMap));
             } catch (e) {
                 appData = JSON.parse(JSON.stringify(defaultAppData));
@@ -1235,6 +1253,7 @@
                     if (!appData.reflections) appData.reflections = {};
                     if (!appData.categories.includes('기타')) appData.categories.push('기타');
                 if (!appData.debtTypes || !appData.debtTypes.length) appData.debtTypes = ['주담대', '신용대출', '기타부채'];
+                if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
                 }
                 if (data.monthlyDataMap && typeof data.monthlyDataMap === 'object') monthlyDataMap = data.monthlyDataMap;
                 if (data.kbRealEstatePrice) kbRealEstatePrice = Number(data.kbRealEstatePrice) || kbRealEstatePrice;
@@ -1636,15 +1655,36 @@
             const mdCur = monthlyDataMap[currentMonth];
             const modeOwnerKey = currentMode === 'all' ? 'common' : currentMode;
             const modeInc = Array.isArray(mdCur.incomes) ? mdCur.incomes.find(i => (i.owner || 'common') === modeOwnerKey && i.type === 'summary') : null;
+            const incCats = (appData.incomeCategories && appData.incomeCategories.length) ? appData.incomeCategories : ['월급', '부수입/상여금/성과급'];
+            const salCatEl = document.getElementById('input-salary-category');
+            const bonCatEl = document.getElementById('input-bonus-category');
+            const catOpts = incCats.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (salCatEl) salCatEl.innerHTML = catOpts;
+            if (bonCatEl) bonCatEl.innerHTML = catOpts;
+
+            const salLabelEl = document.getElementById('input-salary-label');
+            const bonLabelEl = document.getElementById('input-bonus-label');
             if (currentMode !== 'all' && modeInc) {
                 document.getElementById('input-salary').value = modeInc.salary || '';
                 document.getElementById('input-bonus').value = modeInc.bonus || '';
+                if (salLabelEl) salLabelEl.value = modeInc.salaryLabel ?? mdCur.salaryLabel ?? '';
+                if (bonLabelEl) bonLabelEl.value = modeInc.bonusLabel ?? mdCur.bonusLabel ?? '';
+                if (salCatEl) salCatEl.value = modeInc.salaryCategory || mdCur.salaryCategory || incCats[0] || '월급';
+                if (bonCatEl) bonCatEl.value = modeInc.bonusCategory || mdCur.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
             } else if (currentMode === 'all' || (mdCur.salaryOwner || 'common') === modeOwnerKey) {
                 document.getElementById('input-salary').value = mdCur.salary || '';
                 document.getElementById('input-bonus').value = mdCur.bonus || '';
+                if (salLabelEl) salLabelEl.value = mdCur.salaryLabel || '';
+                if (bonLabelEl) bonLabelEl.value = mdCur.bonusLabel || '';
+                if (salCatEl) salCatEl.value = mdCur.salaryCategory || incCats[0] || '월급';
+                if (bonCatEl) bonCatEl.value = mdCur.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
             } else {
                 document.getElementById('input-salary').value = '';
                 document.getElementById('input-bonus').value = '';
+                if (salLabelEl) salLabelEl.value = mdCur.salaryLabel || '';
+                if (bonLabelEl) bonLabelEl.value = mdCur.bonusLabel || '';
+                if (salCatEl) salCatEl.value = mdCur.salaryCategory || incCats[0] || '월급';
+                if (bonCatEl) bonCatEl.value = mdCur.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
             }
             if (document.getElementById('btn-save-prev-asset-label')) document.getElementById('btn-save-prev-asset-label').innerText = `${formatDateShort(getPrevMonth(currentMonth))} 자산으로 확정/기록`;
 
@@ -1693,6 +1733,7 @@
             const debtTypeSelect = document.getElementById('debt-type');
             if (debtTypeSelect) {
                 if (!appData.debtTypes || !appData.debtTypes.length) appData.debtTypes = ['주담대', '신용대출', '기타부채'];
+                if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
                 debtTypeSelect.innerHTML = appData.debtTypes.map(c => `<option value="${c}">${c}</option>`).join('');
             }
             const filteredAccs = appData.accounts.filter(a => currentMode === 'euna' ? (a.owner === 'euna' || a.owner === 'common') : currentMode === 'taejun' ? a.owner === 'taejun' : true);
@@ -1703,25 +1744,76 @@
             });
         }
 
+
+        function saveIncomeLabels() {
+            if (!monthlyDataMap[currentMonth]) {
+                monthlyDataMap[currentMonth] = { salary: 0, bonus: 0, accounts: JSON.parse(JSON.stringify(appData.accounts)), expenses: [] };
+            }
+            const salLabel = (document.getElementById('input-salary-label')?.value || '').trim();
+            const bonLabel = (document.getElementById('input-bonus-label')?.value || '').trim();
+            monthlyDataMap[currentMonth].salaryLabel = salLabel;
+            monthlyDataMap[currentMonth].bonusLabel = bonLabel;
+            const ownerKey = currentMode === 'all' ? 'common' : currentMode;
+            if (Array.isArray(monthlyDataMap[currentMonth].incomes)) {
+                const idx = monthlyDataMap[currentMonth].incomes.findIndex(i => (i.owner || 'common') === ownerKey && i.type === 'summary');
+                if (idx >= 0) {
+                    monthlyDataMap[currentMonth].incomes[idx].salaryLabel = salLabel;
+                    monthlyDataMap[currentMonth].incomes[idx].bonusLabel = bonLabel;
+                }
+            }
+            saveToLocalStorage();
+        }
+
+        function saveIncomeCategories() {
+            if (!monthlyDataMap[currentMonth]) {
+                monthlyDataMap[currentMonth] = { salary: 0, bonus: 0, accounts: JSON.parse(JSON.stringify(appData.accounts)), expenses: [] };
+            }
+            const salCat = document.getElementById('input-salary-category')?.value || '월급';
+            const bonCat = document.getElementById('input-bonus-category')?.value || '부수입/상여금/성과급';
+            monthlyDataMap[currentMonth].salaryCategory = salCat;
+            monthlyDataMap[currentMonth].bonusCategory = bonCat;
+            const ownerKey = currentMode === 'all' ? 'common' : currentMode;
+            if (Array.isArray(monthlyDataMap[currentMonth].incomes)) {
+                const idx = monthlyDataMap[currentMonth].incomes.findIndex(i => (i.owner || 'common') === ownerKey && i.type === 'summary');
+                if (idx >= 0) {
+                    monthlyDataMap[currentMonth].incomes[idx].salaryCategory = salCat;
+                    monthlyDataMap[currentMonth].incomes[idx].bonusCategory = bonCat;
+                }
+            }
+            saveDataSync();
+        }
+
         function calculateMonthlySummary() {
             const sal = parseFloat(document.getElementById('input-salary').value) || 0;
             const bon = parseFloat(document.getElementById('input-bonus').value) || 0;
+            const salLabel = (document.getElementById('input-salary-label')?.value || '').trim();
+            const bonLabel = (document.getElementById('input-bonus-label')?.value || '').trim();
             if (monthlyDataMap[currentMonth]) {
                 const ownerKey = currentMode === 'all' ? 'common' : currentMode;
                 monthlyDataMap[currentMonth].salary = sal;
                 monthlyDataMap[currentMonth].bonus = bon;
+                monthlyDataMap[currentMonth].salaryLabel = salLabel;
+                monthlyDataMap[currentMonth].bonusLabel = bonLabel;
                 monthlyDataMap[currentMonth].salaryOwner = ownerKey;
                 monthlyDataMap[currentMonth].bonusOwner = ownerKey;
                 if (!Array.isArray(monthlyDataMap[currentMonth].incomes)) {
                     monthlyDataMap[currentMonth].incomes = [];
                 }
                 const idx = monthlyDataMap[currentMonth].incomes.findIndex(i => (i.owner || 'common') === ownerKey && i.type === 'summary');
+                const salCat = document.getElementById('input-salary-category')?.value || monthlyDataMap[currentMonth].salaryCategory || '월급';
+                const bonCat = document.getElementById('input-bonus-category')?.value || monthlyDataMap[currentMonth].bonusCategory || '부수입/상여금/성과급';
+                monthlyDataMap[currentMonth].salaryCategory = salCat;
+                monthlyDataMap[currentMonth].bonusCategory = bonCat;
                 if (idx >= 0) {
                     monthlyDataMap[currentMonth].incomes[idx].amount = sal + bon;
                     monthlyDataMap[currentMonth].incomes[idx].salary = sal;
                     monthlyDataMap[currentMonth].incomes[idx].bonus = bon;
-                } else if (sal + bon > 0) {
-                    monthlyDataMap[currentMonth].incomes.push({ id: 'inc_' + ownerKey, owner: ownerKey, type: 'summary', salary: sal, bonus: bon, amount: sal + bon });
+                    monthlyDataMap[currentMonth].incomes[idx].salaryLabel = salLabel;
+                    monthlyDataMap[currentMonth].incomes[idx].bonusLabel = bonLabel;
+                    monthlyDataMap[currentMonth].incomes[idx].salaryCategory = salCat;
+                    monthlyDataMap[currentMonth].incomes[idx].bonusCategory = bonCat;
+                } else if (sal + bon > 0 || salLabel || bonLabel) {
+                    monthlyDataMap[currentMonth].incomes.push({ id: 'inc_' + ownerKey, owner: ownerKey, type: 'summary', salary: sal, bonus: bon, salaryLabel: salLabel, bonusLabel: bonLabel, salaryCategory: salCat, bonusCategory: bonCat, amount: sal + bon });
                 }
             }
             const totalIn = sal + bon;
@@ -1907,6 +1999,7 @@
 
         function renderSettingsCategories() {
             if (!appData.debtTypes || !appData.debtTypes.length) appData.debtTypes = ['주담대', '신용대출', '기타부채'];
+                if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
             const renderChips = (elId, key, badgeClass) => {
                 const el = document.getElementById(elId);
                 if (!el) return;
@@ -1919,6 +2012,8 @@
             };
             renderChips('settings-var-cats-list', 'categories', 'bg-amber-100 text-amber-800 border border-amber-200');
             renderChips('settings-fix-cats-list', 'fixedCategories', 'bg-indigo-100 text-indigo-800 border border-indigo-200');
+            if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
+            renderChips('settings-inc-cats-list', 'incomeCategories', 'bg-emerald-100 text-emerald-800 border border-emerald-200');
             renderChips('settings-debt-cats-list', 'debtTypes', 'bg-rose-100 text-rose-800 border border-rose-200');
         }
 
@@ -2122,6 +2217,7 @@
             reviewExpType = type;
             document.getElementById('rev-btn-var').className = type === 'variable' ? "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition" : "px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition";
             document.getElementById('rev-btn-fix').className = type === 'fixed' ? "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition" : "px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition";
+            document.getElementById('rev-btn-inc').className = type === 'income' ? "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition" : "px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition";
             renderReviewComparisonChart();
         }
 
@@ -2348,17 +2444,53 @@
             const ctx = document.getElementById('review-comparison-chart');
             if (!ctx) return;
             if (reviewComparisonChart) reviewComparisonChart.destroy();
-            const categories = reviewExpType === 'variable' ? appData.categories : appData.fixedCategories;
+            const isIncome = reviewExpType === 'income';
+            const categories = isIncome
+                ? (appData.incomeCategories && appData.incomeCategories.length ? appData.incomeCategories : ['월급', '부수입/상여금/성과급'])
+                : (reviewExpType === 'variable' ? appData.categories : appData.fixedCategories);
             const palette = ['#bbf7d0', '#fde047', '#fed7aa', '#fbcfe8', '#c7d2fe', '#a5f3fc'];
-            const datasets = reviewCompareMonths.map((m, idx) => ({
-                label: formatDateShort(m),
-                data: categories.map(cat => reviewExpType === 'variable'
-                    ? (monthlyDataMap[m]?.expenses || []).filter(e => e.category === cat && (currentMode === 'euna' ? (e.owner === 'euna' || e.owner === 'common') : currentMode === 'taejun' ? e.owner === 'taejun' : true)).reduce((s, e) => s + (e.amount || 0), 0)
-                    : appData.schedules.filter(s => s.category === cat && (currentMode === 'euna' ? (s.owner === 'euna' || s.owner === 'common') : currentMode === 'taejun' ? s.owner === 'taejun' : true)).reduce((s, sc) => s + (sc.amount || 0), 0)),
-                backgroundColor: palette[idx % palette.length],
-                borderRadius: 4,
-                maxBarThickness: 36
-            }));
+            const matchOwner = (owner) => currentMode === 'euna' ? (owner === 'euna' || owner === 'common') : currentMode === 'taejun' ? owner === 'taejun' : true;
+            const datasets = reviewCompareMonths.map((m, idx) => {
+                const md = monthlyDataMap[m] || {};
+                const data = categories.map((cat, catIdx) => {
+                    if (isIncome) {
+                        const sal = Number(md.salary) || 0;
+                        const bon = Number(md.bonus) || 0;
+                        const salCat = (md.salaryCategory || '').trim();
+                        const bonCat = (md.bonusCategory || '').trim();
+                        let sum = 0;
+                        if (salCat) {
+                            if (salCat === cat) sum += sal;
+                        } else if (catIdx === 0 || cat === '월급') {
+                            sum += sal;
+                        }
+                        if (bonCat) {
+                            if (bonCat === cat) sum += bon;
+                        } else if (catIdx === 1 || cat === '부수입/상여금/성과급' || cat === '부수입') {
+                            sum += bon;
+                        }
+                        if (Array.isArray(md.incomes)) {
+                            md.incomes.forEach(inc => {
+                                if (inc && inc.type !== 'summary' && inc.category === cat && matchOwner(inc.owner || 'common')) {
+                                    sum += Number(inc.amount) || 0;
+                                }
+                            });
+                        }
+                        return sum;
+                    }
+                    if (reviewExpType === 'variable') {
+                        return (md.expenses || []).filter(e => e.category === cat && matchOwner(e.owner)).reduce((s, e) => s + (e.amount || 0), 0);
+                    }
+                    return appData.schedules.filter(s => s.category === cat && matchOwner(s.owner)).reduce((s, sc) => s + (sc.amount || 0), 0);
+                });
+                return {
+                    label: formatDateShort(m),
+                    data,
+                    backgroundColor: palette[idx % palette.length],
+                    borderRadius: 4,
+                    maxBarThickness: 36
+                };
+            });
             reviewComparisonChart = new Chart(ctx.getContext('2d'), { type: 'bar', data: { labels: categories, datasets }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } } });
         }
 
