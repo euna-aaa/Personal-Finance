@@ -1429,22 +1429,29 @@
         }
 
 
-        function getOwnerIncomeForMonth(monthStr, ownerKey) {
+        function getModeIncomeForMonth(monthStr, mode) {
             const md = monthlyDataMap[monthStr] || {};
             const incomes = Array.isArray(md.incomes) ? md.incomes : [];
-            if (incomes.length > 0) {
-                return incomes
-                    .filter(inc => (inc.owner || 'common') === ownerKey)
-                    .reduce((s, inc) => s + (Number(inc.amount) || 0), 0);
+            const summaryIncomes = incomes.filter(inc => inc && inc.type === 'summary');
+            const byOwner = new Map();
+            summaryIncomes.forEach(inc => {
+                const owner = inc.owner || 'common';
+                byOwner.set(owner, Number(inc.amount) || 0);
+            });
+            const legacyOwner = md.salaryOwner || md.bonusOwner || 'common';
+            const legacySum = (Number(md.salary) || 0) + (Number(md.bonus) || 0);
+            if (!byOwner.has(legacyOwner) && legacySum > 0) {
+                byOwner.set(legacyOwner, legacySum);
             }
-            const sal = Number(md.salary) || 0;
-            const bon = Number(md.bonus) || 0;
-            const salOwner = md.salaryOwner || 'common';
-            const bonOwner = md.bonusOwner || 'common';
-            let sum = 0;
-            if (salOwner === ownerKey) sum += sal;
-            if (bonOwner === ownerKey) sum += bon;
-            return sum;
+
+            if (mode === 'all') {
+                return Array.from(byOwner.values()).reduce((s, v) => s + v, 0);
+            }
+            return byOwner.get(mode) || 0;
+        }
+
+        function getOwnerIncomeForMonth(monthStr, ownerKey) {
+            return getModeIncomeForMonth(monthStr, ownerKey);
         }
 
         function getOwnerReviewActualSavings(monthStr, ownerKey) {
@@ -1581,14 +1588,7 @@
             const incData = monthsKeys.map(m => {
                 const md = monthlyDataMap[m];
                 if (!md) return 0;
-                if (currentMode === 'all') return (md.salary || 0) + (md.bonus || 0);
-                const ownerInc = (md.incomes || []).filter(inc => isMatchOwner(inc.owner)).reduce((s, inc) => s + (inc.amount || 0), 0);
-                if (ownerInc > 0) return ownerInc;
-                const salOwner = md.salaryOwner || 'common';
-                const bonOwner = md.bonusOwner || 'common';
-                const salVal = isMatchOwner(salOwner) ? (md.salary || 0) : 0;
-                const bonVal = isMatchOwner(bonOwner) ? (md.bonus || 0) : 0;
-                return salVal + bonVal;
+                return getModeIncomeForMonth(m, currentMode);
             });
 
             const expData = monthsKeys.map((m, idx) => {
@@ -1664,27 +1664,22 @@
 
             const salLabelEl = document.getElementById('input-salary-label');
             const bonLabelEl = document.getElementById('input-bonus-label');
-            if (currentMode !== 'all' && modeInc) {
-                document.getElementById('input-salary').value = modeInc.salary || '';
-                document.getElementById('input-bonus').value = modeInc.bonus || '';
-                if (salLabelEl) salLabelEl.value = modeInc.salaryLabel ?? mdCur.salaryLabel ?? '';
-                if (bonLabelEl) bonLabelEl.value = modeInc.bonusLabel ?? mdCur.bonusLabel ?? '';
-                if (salCatEl) salCatEl.value = modeInc.salaryCategory || mdCur.salaryCategory || incCats[0] || '월급';
-                if (bonCatEl) bonCatEl.value = modeInc.bonusCategory || mdCur.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
-            } else if (currentMode === 'all' || (mdCur.salaryOwner || 'common') === modeOwnerKey) {
-                document.getElementById('input-salary').value = mdCur.salary || '';
-                document.getElementById('input-bonus').value = mdCur.bonus || '';
-                if (salLabelEl) salLabelEl.value = mdCur.salaryLabel || '';
-                if (bonLabelEl) bonLabelEl.value = mdCur.bonusLabel || '';
-                if (salCatEl) salCatEl.value = mdCur.salaryCategory || incCats[0] || '월급';
-                if (bonCatEl) bonCatEl.value = mdCur.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
+            const legacyOwner = mdCur.salaryOwner || mdCur.bonusOwner || 'common';
+            const sourceInc = modeInc || (legacyOwner === modeOwnerKey ? mdCur : null);
+            if (sourceInc) {
+                document.getElementById('input-salary').value = sourceInc.salary || '';
+                document.getElementById('input-bonus').value = sourceInc.bonus || '';
+                if (salLabelEl) salLabelEl.value = sourceInc.salaryLabel ?? '';
+                if (bonLabelEl) bonLabelEl.value = sourceInc.bonusLabel ?? '';
+                if (salCatEl) salCatEl.value = sourceInc.salaryCategory || incCats[0] || '월급';
+                if (bonCatEl) bonCatEl.value = sourceInc.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
             } else {
                 document.getElementById('input-salary').value = '';
                 document.getElementById('input-bonus').value = '';
-                if (salLabelEl) salLabelEl.value = mdCur.salaryLabel || '';
-                if (bonLabelEl) bonLabelEl.value = mdCur.bonusLabel || '';
-                if (salCatEl) salCatEl.value = mdCur.salaryCategory || incCats[0] || '월급';
-                if (bonCatEl) bonCatEl.value = mdCur.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
+                if (salLabelEl) salLabelEl.value = '';
+                if (bonLabelEl) bonLabelEl.value = '';
+                if (salCatEl) salCatEl.value = incCats[0] || '월급';
+                if (bonCatEl) bonCatEl.value = incCats[1] || incCats[0] || '부수입/상여금/성과급';
             }
             if (document.getElementById('btn-save-prev-asset-label')) document.getElementById('btn-save-prev-asset-label').innerText = `${formatDateShort(getPrevMonth(currentMonth))} 자산으로 확정/기록`;
 
@@ -1790,12 +1785,8 @@
             const bonLabel = (document.getElementById('input-bonus-label')?.value || '').trim();
             if (monthlyDataMap[currentMonth]) {
                 const ownerKey = currentMode === 'all' ? 'common' : currentMode;
-                monthlyDataMap[currentMonth].salary = sal;
-                monthlyDataMap[currentMonth].bonus = bon;
                 monthlyDataMap[currentMonth].salaryLabel = salLabel;
                 monthlyDataMap[currentMonth].bonusLabel = bonLabel;
-                monthlyDataMap[currentMonth].salaryOwner = ownerKey;
-                monthlyDataMap[currentMonth].bonusOwner = ownerKey;
                 if (!Array.isArray(monthlyDataMap[currentMonth].incomes)) {
                     monthlyDataMap[currentMonth].incomes = [];
                 }
@@ -1815,6 +1806,11 @@
                 } else if (sal + bon > 0 || salLabel || bonLabel) {
                     monthlyDataMap[currentMonth].incomes.push({ id: 'inc_' + ownerKey, owner: ownerKey, type: 'summary', salary: sal, bonus: bon, salaryLabel: salLabel, bonusLabel: bonLabel, salaryCategory: salCat, bonusCategory: bonCat, amount: sal + bon });
                 }
+                const summaryList = monthlyDataMap[currentMonth].incomes.filter(i => i && i.type === 'summary');
+                monthlyDataMap[currentMonth].salary = summaryList.reduce((s, i) => s + (Number(i.salary) || 0), 0);
+                monthlyDataMap[currentMonth].bonus = summaryList.reduce((s, i) => s + (Number(i.bonus) || 0), 0);
+                monthlyDataMap[currentMonth].salaryOwner = ownerKey;
+                monthlyDataMap[currentMonth].bonusOwner = ownerKey;
             }
             const totalIn = sal + bon;
             const fixed = appData.schedules.filter(s => currentMode === 'euna' ? (s.owner === 'euna' || s.owner === 'common') : currentMode === 'taejun' ? s.owner === 'taejun' : true).reduce((sum, s) => sum + s.amount, 0);
@@ -1824,10 +1820,9 @@
                 const owner = acc ? acc.owner : 'common';
                 return currentMode === 'euna' ? (owner === 'euna' || owner === 'common') : currentMode === 'taejun' ? owner === 'taejun' : true;
             });
-            const allSplitSum = (appData.splitRules || []).reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-            const splitSum = filteredRules.reduce((sum, r) => sum + r.amount, 0);
+            const splitSum = filteredRules.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
             const surplusBalance = totalIn - fixed;
-            const emergencyBalance = totalIn - allSplitSum;
+            const emergencyBalance = totalIn - splitSum;
 
             document.getElementById('sum-total-income').innerText = `${totalIn.toLocaleString()} 원`;
             document.getElementById('sum-income-sub').innerText = `월급 ${sal.toLocaleString()} | 부수입 ${bon.toLocaleString()}`;
@@ -1840,7 +1835,7 @@
                 splitContainer.innerHTML = filteredRules.map(rule => {
                     const acc = appData.accounts.find(a => a.id === rule.accountId);
                     return `<div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/60 flex justify-between items-center text-xs"><div><div class="flex items-center gap-2"><span class="font-bold text-slate-800">[${acc ? acc.bank : '통장'}] ${acc ? acc.name : (rule.purpose || '통장 배분')}</span>${getAccountOwnerBadge(acc ? acc.owner : 'common')}</div><span class="text-[10px] text-slate-400">${rule.purpose || '자동 배분'}</span></div><span class="text-xs sm:text-sm font-extrabold text-slate-900">${rule.amount.toLocaleString()} 원</span></div>`;
-                }).join('') + `<div class="bg-rose-50/60 p-3 rounded-xl border border-rose-200/60 flex justify-between items-center text-xs"><div><div class="flex items-center gap-1.5"><i class="fa-solid fa-piggy-bank text-rose-500 text-xs"></i><span class="font-bold text-slate-800">비상금 / 잉여금 (배분 잔액)</span></div><span class="text-[10px] text-slate-400">총 수입 - 통장 쪼개기 합계 차액</span></div><span class="text-xs sm:text-sm font-extrabold ${emergencyBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}">${emergencyBalance.toLocaleString()} 원</span></div>`;
+                }).join('') + `<div class="bg-rose-50/60 p-3 rounded-xl border border-rose-200/60 flex justify-between items-center text-xs"><div><div class="flex items-center gap-1.5"><i class="fa-solid fa-piggy-bank text-rose-500 text-xs"></i><span class="font-bold text-slate-800">비상금 / 잉여금 (배분 잔액)</span></div><span class="text-[10px] text-slate-400">현재 모드 수입 - 현재 모드 통장 쪼개기 합계</span></div><span class="text-xs sm:text-sm font-extrabold ${emergencyBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}">${emergencyBalance.toLocaleString()} 원</span></div>`;
             }
             saveToLocalStorage();
         }
@@ -2252,31 +2247,7 @@
             const sal = parseFloat(document.getElementById('input-salary')?.value) || (md.salary || 0);
             const bon = parseFloat(document.getElementById('input-bonus')?.value) || (md.bonus || 0);
 
-            let totalIn = sal + bon;
-            const incomesArr = Array.isArray(md.incomes) ? md.incomes : [];
-            if (currentMode !== 'all') {
-                const exactIncomes = incomesArr.filter(inc => (inc.owner || 'common') === currentMode);
-                if (exactIncomes.length > 0) {
-                    totalIn = exactIncomes.reduce((s, inc) => s + (Number(inc.amount) || 0), 0);
-                } else {
-                    const salOwner = md.salaryOwner || 'common';
-                    const bonOwner = md.bonusOwner || 'common';
-                    const fallbackSum = (salOwner === currentMode ? sal : 0) + (bonOwner === currentMode ? bon : 0);
-                    totalIn = fallbackSum > 0 ? fallbackSum : (sal + bon);
-                }
-            } else {
-                const summaryIncomes = incomesArr.filter(inc => inc.type === 'summary');
-                if (summaryIncomes.length > 0) {
-                    const byOwner = new Map();
-                    summaryIncomes.forEach(inc => {
-                        const k = inc.owner || 'common';
-                        byOwner.set(k, Number(inc.amount) || 0);
-                    });
-                    const curKey = 'common';
-                    if (sal + bon > 0) byOwner.set(curKey, sal + bon);
-                    totalIn = Array.from(byOwner.values()).reduce((s, v) => s + v, 0);
-                }
-            }
+            const totalIn = getModeIncomeForMonth(currentMonth, currentMode);
 
             const fixed = (appData.schedules || []).filter(s => isMatchOwner(s.owner)).reduce((sum, s) => sum + (s.amount || 0), 0);
             const varExpenses = (appData.expenses || []).filter(e => isMatchOwner(e.owner));
