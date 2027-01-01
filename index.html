@@ -4,13 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>은아 & 태준 가계부 V1.0</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Chart.js DataLabels Plugin -->
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
@@ -44,7 +40,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
 
-    <!-- Header Navigation Bar -->
     <header class="bg-navy-950 text-white shadow-md sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
@@ -109,11 +104,19 @@
         <!-- TAB 0: 자산 관리 -->
         <section id="tab-asset-mgmt" class="tab-content space-y-6">
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <span class="bg-indigo-50 text-indigo-800 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-2 border border-indigo-100">
-                    <i class="fa-solid fa-vault text-indigo-600"></i> <span id="asset-mgmt-badge-text">[26.10월 자산 관리 현황]</span>
-                </span>
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <span class="bg-indigo-50 text-indigo-800 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-2 border border-indigo-100">
+                        <i class="fa-solid fa-vault text-indigo-600"></i> <span id="asset-mgmt-badge-text">[26.11월 자산 관리 현황]</span>
+                    </span>
+                    <div class="flex items-center gap-1.5 border border-slate-200 px-3 py-1.5 rounded-xl bg-slate-50/50 text-xs font-bold text-slate-800">
+                        <input type="month" id="asset-mgmt-selected-month" onchange="loadAssetMgmtMonthData()" class="bg-transparent focus:outline-none cursor-pointer">
+                        <button onclick="loadAssetMgmtMonthData()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-magnifying-glass text-[10px]"></i> 조회
+                        </button>
+                    </div>
+                </div>
                 <button onclick="saveCurrentMonthData()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i class="fa-solid fa-floppy-disk text-xs"></i> 기록 동기화/저장
+                    <i class="fa-solid fa-floppy-disk text-xs"></i> <span id="save-btn-asset-label">[자산 관리] 기록 동기화/저장</span>
                 </button>
             </div>
 
@@ -153,7 +156,7 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-slate-600" id="asset-target-month-label">26.10월 기준 순자산</span>
+                            <span class="text-slate-600" id="asset-target-month-label">26.11월 기준 순자산</span>
                             <span class="font-black text-slate-900 text-sm" id="am-net-asset">0 원</span>
                         </div>
                         <div class="flex items-center justify-between">
@@ -181,7 +184,7 @@
                         <h2 class="text-base font-black text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-users text-emerald-600"></i> 소유자별 수입 / 저축 / 지출 요약
                         </h2>
-                        <span class="text-xs font-bold text-slate-400" id="am-summary-month-label">26.10월</span>
+                        <span class="text-xs font-bold text-slate-400" id="am-summary-month-label">26.11월</span>
                     </div>
                     <div id="am-owner-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
                 </div>
@@ -207,18 +210,14 @@
                 <h3 class="text-sm font-black text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2">
                     <i class="fa-solid fa-chart-column text-sky-600"></i> 월별 수입액 / 저축액 추이
                 </h3>
-                <div class="h-72 relative">
-                    <canvas id="chart-am-income-savings"></canvas>
-                </div>
+                <div class="h-72 relative"><canvas id="chart-am-income-savings"></canvas></div>
             </div>
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3">
                 <h3 class="text-sm font-black text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2">
                     <i class="fa-solid fa-chart-bar text-rose-500"></i> 월별 지출액 (고정 + 변동) 추이
                 </h3>
-                <div class="h-72 relative">
-                    <canvas id="chart-am-expense"></canvas>
-                </div>
+                <div class="h-72 relative"><canvas id="chart-am-expense"></canvas></div>
             </div>
         </section>
 
@@ -227,7 +226,7 @@
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                     <span id="monthly-current-badge" class="bg-indigo-50 text-indigo-800 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-2 border border-indigo-100">
-                        <i class="fa-solid fa-calendar-days text-indigo-600"></i> <span id="monthly-badge-text">[26.10월 기록 작성/조회 중]</span>
+                        <i class="fa-solid fa-calendar-days text-indigo-600"></i> <span id="monthly-badge-text">[26.12월 기록 작성/조회 중]</span>
                     </span>
                     <div class="flex items-center gap-1.5 border border-slate-200 px-3 py-1.5 rounded-xl bg-slate-50/50 text-xs font-bold text-slate-800">
                         <input type="month" id="selected-month" onchange="loadMonthlyData()" class="bg-transparent focus:outline-none cursor-pointer">
@@ -237,7 +236,7 @@
                     </div>
                 </div>
                 <button onclick="saveCurrentMonthData()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i class="fa-solid fa-floppy-disk text-xs"></i> <span id="save-btn-month-label">[월별 가계부] 26.10월 기록 동기화/저장</span>
+                    <i class="fa-solid fa-floppy-disk text-xs"></i> <span id="save-btn-month-label">[월별 가계부] 26.12월 기록 동기화/저장</span>
                 </button>
             </div>
 
@@ -248,48 +247,37 @@
                     <p class="text-[11px] text-slate-400 font-medium" id="sum-income-sub">월급 0 | 부수입 0</p>
                 </div>
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-semibold text-slate-500">총 고정 지출</span>
-                        <i class="fa-solid fa-lock text-rose-400 text-xs"></i>
-                    </div>
+                    <div class="flex justify-between items-center"><span class="text-xs font-semibold text-slate-500">총 고정 지출</span><i class="fa-solid fa-lock text-rose-400 text-xs"></i></div>
                     <div class="text-lg sm:text-xl font-extrabold text-rose-600" id="sum-fixed-expenses">0 원</div>
                     <p class="text-[11px] text-slate-400 font-medium">고정 설정 항목 기준</p>
                 </div>
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-semibold text-slate-500">이번 달 개인 변동 지출</span>
-                        <i class="fa-solid fa-cart-shopping text-amber-500 text-xs"></i>
-                    </div>
+                    <div class="flex justify-between items-center"><span class="text-xs font-semibold text-slate-500">이번 달 개인 변동 지출</span><i class="fa-solid fa-cart-shopping text-amber-500 text-xs"></i></div>
                     <div class="text-lg sm:text-xl font-extrabold text-amber-600" id="sum-variable-expenses">0 원</div>
                     <p class="text-[11px] text-slate-400 font-medium">각자 모드별 집계</p>
                 </div>
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-semibold text-slate-500">비상금 / 잉여금</span>
-                        <i class="fa-solid fa-piggy-bank text-indigo-500 text-xs"></i>
-                    </div>
+                    <div class="flex justify-between items-center"><span class="text-xs font-semibold text-slate-500">비상금 / 잉여금</span><i class="fa-solid fa-piggy-bank text-indigo-500 text-xs"></i></div>
                     <div class="text-lg sm:text-xl font-extrabold text-indigo-950" id="sum-net-income">0 원</div>
                     <p class="text-[11px] text-slate-400 font-medium">총 수입 - 통장 쪼개기 합계</p>
                 </div>
             </div>
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
-                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                    <i class="fa-solid fa-wallet text-indigo-600"></i> 수입 입력 (월급 & 부수입/상여금)
-                </h2>
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-wallet text-indigo-600"></i> 수입 입력 (월급 & 부수입/상여금)</h2>
                 <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">실수령 기본 월급 (원)</label>
                         <div class="flex gap-2">
-                            <select id="input-salary-category" onchange="saveIncomeCategories()" class="w-36 shrink-0 bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-emerald-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 transition"></select>
-                            <input type="number" id="input-salary" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                            <select id="input-salary-category" onchange="saveIncomeCategories()" class="w-36 shrink-0 bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-emerald-700 text-xs"></select>
+                            <input type="number" id="input-salary" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">부수입 / 상여금 / 성과급 (원)</label>
                         <div class="flex gap-2">
-                            <select id="input-bonus-category" onchange="saveIncomeCategories()" class="w-36 shrink-0 bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-emerald-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 transition"></select>
-                            <input type="number" id="input-bonus" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                            <select id="input-bonus-category" onchange="saveIncomeCategories()" class="w-36 shrink-0 bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-emerald-700 text-xs"></select>
+                            <input type="number" id="input-bonus" oninput="calculateMonthlySummary()" placeholder="0" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-bold text-slate-800 text-sm">
                         </div>
                     </div>
                 </div>
@@ -297,9 +285,7 @@
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
                 <div class="flex justify-between items-center">
-                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-diagram-project text-indigo-600"></i> 통장 쪼개기 배분 결과 (자동 시뮬레이션)
-                    </h2>
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-diagram-project text-indigo-600"></i> 통장 쪼개기 배분 결과 (자동 시뮬레이션)</h2>
                     <span class="text-xs text-slate-400 font-medium hidden sm:inline">유효 통장 목록 연동 기준</span>
                 </div>
                 <div id="account-split-container" class="space-y-2.5"></div>
@@ -308,9 +294,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 <div class="lg:col-span-2 space-y-6">
                     <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
-                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-receipt text-amber-600"></i> 변동 지출 내역 <span class="text-xs font-normal text-slate-400 hidden sm:inline">(드래그로 순서 변경 가능)</span>
-                        </h2>
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-receipt text-amber-600"></i> 변동 지출 내역 <span class="text-xs font-normal text-slate-400 hidden sm:inline">(드래그로 순서 변경 가능)</span></h2>
                         <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/60 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-2 text-xs">
                             <div class="md:col-span-2"><input type="date" id="var-exp-date" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800 font-medium"></div>
                             <div class="md:col-span-2"><select id="var-exp-category" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800 font-medium"></select></div>
@@ -319,7 +303,6 @@
                             <div class="md:col-span-2"><input type="number" id="var-exp-amount" placeholder="금액 (원)" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800 font-bold text-right"></div>
                             <div class="md:col-span-1"><button onclick="addVariableExpense()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold p-2 rounded-xl transition shadow-sm text-center">추가</button></div>
                         </div>
-
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse min-w-[500px]">
                                 <thead>
@@ -339,7 +322,7 @@
                             <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class="fa-regular fa-calendar-days text-indigo-600"></i> 지출 달력</h2>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="changeCalendarMonth(-1)" class="w-5 h-5 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-700 font-bold"><i class="fa-solid fa-chevron-left"></i></button>
-                                <span id="calendar-month-label" class="text-xs font-bold text-slate-800">26.10월</span>
+                                <span id="calendar-month-label" class="text-xs font-bold text-slate-800">26.12월</span>
                                 <button onclick="changeCalendarMonth(1)" class="w-5 h-5 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-700 font-bold"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
                         </div>
@@ -368,14 +351,14 @@
         <section id="tab-invest" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <span id="invest-current-badge" class="bg-indigo-50 text-indigo-800 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-2 border border-indigo-100">
-                    <i class="fa-solid fa-calendar-days text-indigo-600"></i> <span id="invest-badge-text">[26.10월 기록 작성/조회 중]</span>
+                    <i class="fa-solid fa-calendar-days text-indigo-600"></i> <span id="invest-badge-text">[26.12월 기록 작성/조회 중]</span>
                 </span>
                 <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
                     <div class="bg-amber-50 text-amber-800 px-3 py-2 rounded-xl text-xs font-bold border border-amber-200 flex items-center gap-1.5">
                         <i class="fa-solid fa-dollar-sign"></i> 환율: <input type="number" id="exchange-rate-input" value="1380" onchange="updateExchangeRate(this.value)" class="w-16 bg-white border border-amber-300 rounded px-1.5 py-0.5 text-center font-extrabold text-amber-900"> 원
                     </div>
                     <button onclick="saveCurrentMonthData()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-floppy-disk text-xs"></i> <span id="save-btn-invest-label">[저축/투자] 26.10월 기록 동기화/저장</span>
+                        <i class="fa-solid fa-floppy-disk text-xs"></i> <span id="save-btn-invest-label">[저축/투자] 26.12월 기록 동기화/저장</span>
                     </button>
                 </div>
             </div>
@@ -387,7 +370,7 @@
                 </div>
                 <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2.5 text-xs">
-                        <input type="text" id="sav-name" placeholder="저축/적금 상품명" class="border border-slate-300 p-2 rounded-lg bg-white focus:outline-none">
+                        <input type="text" id="sav-name" placeholder="저축/적금 상품명" class="border border-slate-300 p-2 rounded-lg bg-white">
                         <select id="sav-account" class="border border-slate-300 p-2 rounded-lg bg-white font-medium text-slate-800"></select>
                         <input type="number" id="sav-monthly" placeholder="월 납입액" class="border border-slate-300 p-2 rounded-lg bg-white text-right">
                         <input type="number" id="sav-rate" step="0.1" placeholder="이자율 (%)" class="border border-slate-300 p-2 rounded-lg bg-white text-right font-semibold text-sky-700">
@@ -417,9 +400,7 @@
                             <option value="KR">국내주식 (KR)</option>
                         </select>
                     </div>
-                    <span class="text-[11px] text-slate-400 font-medium">행을 더블클릭하면 값 수정 가능 (수익액 자동 계산)</span>
                 </div>
-
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                     <div class="lg:col-span-2 space-y-4">
                         <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
@@ -436,7 +417,6 @@
                                 <button onclick="addStockItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg p-2 transition shadow-sm flex items-center justify-center gap-1"><i class="fa-solid fa-plus text-xs"></i> 추가</button>
                             </div>
                         </div>
-
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse min-w-[680px]">
                                 <thead>
@@ -448,12 +428,9 @@
                             </table>
                         </div>
                     </div>
-
                     <div class="bg-slate-50/50 p-4 rounded-2xl border border-slate-200/80 flex flex-col items-center justify-center space-y-3">
                         <span class="text-xs font-bold text-slate-700">주식 자산 비중 차트</span>
-                        <div class="h-64 w-full relative flex justify-center items-center">
-                            <canvas id="stock-pie-chart"></canvas>
-                        </div>
+                        <div class="h-64 w-full relative flex justify-center items-center"><canvas id="stock-pie-chart"></canvas></div>
                     </div>
                 </div>
             </div>
@@ -461,9 +438,7 @@
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
                     <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-purple-600"></i> 노후 준비 개인연금 (연금저축/IRP)</h2>
-                    <span class="text-[11px] text-slate-400 font-medium">행을 더블클릭하면 값 수정 가능 (수익액 자동 계산)</span>
                 </div>
-
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                     <div class="lg:col-span-2 space-y-4">
                         <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
@@ -476,7 +451,6 @@
                                 <button onclick="addPensionItem()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg p-2 transition shadow-sm flex items-center justify-center gap-1"><i class="fa-solid fa-plus text-xs"></i> 추가</button>
                             </div>
                         </div>
-
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse min-w-[650px]">
                                 <thead>
@@ -488,12 +462,9 @@
                             </table>
                         </div>
                     </div>
-
                     <div class="bg-purple-50/30 p-4 rounded-2xl border border-purple-100 flex flex-col items-center justify-center space-y-3">
                         <span class="text-xs font-bold text-purple-800">개인연금 비중 차트</span>
-                        <div class="h-64 w-full relative flex justify-center items-center">
-                            <canvas id="pension-pie-chart"></canvas>
-                        </div>
+                        <div class="h-64 w-full relative flex justify-center items-center"><canvas id="pension-pie-chart"></canvas></div>
                     </div>
                 </div>
             </div>
@@ -515,54 +486,17 @@
                 </div>
 
                 <div class="bg-slate-50/80 p-4 rounded-xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-xs">
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">구분</label>
-                        <select id="debt-type" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-800">
-                            <option value="주담대">주담대</option>
-                            <option value="신용대출">신용대출</option>
-                            <option value="기타부채">기타부채</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-3">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">대출명</label>
-                        <input type="text" id="debt-name" placeholder="예: 카카오뱅크 주담대" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-800">
-                    </div>
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">상환 방식</label>
-                        <select id="debt-method" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-indigo-700">
-                            <option value="equal_pi">원리금균등상환</option>
-                            <option value="equal_p">원금균등상환</option>
-                            <option value="bullet">만기일시상환</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">총 대출액 (원)</label>
-                        <input type="number" id="debt-principal" placeholder="420000000" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold">
-                    </div>
-                    <div class="lg:col-span-1">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">연이율(%)</label>
-                        <input type="number" step="0.01" id="debt-rate" placeholder="3.8" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold">
-                    </div>
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">상환기간(개월)</label>
-                        <input type="number" id="debt-months" placeholder="360" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold">
-                    </div>
-                    <div class="lg:col-span-3">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">남은 원금 (원)</label>
-                        <input type="number" id="debt-remaining" placeholder="미입력 시 총 대출액 기준" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold text-rose-700">
-                    </div>
-                    <div class="lg:col-span-3">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">경과 개월 (선택)</label>
-                        <input type="number" id="debt-elapsed" placeholder="0" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right">
-                    </div>
-                    <div class="lg:col-span-6 flex items-end">
-                        <button onclick="addDebtItem()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-lg p-2.5 transition shadow-sm flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> 대출 추가하기
-                        </button>
-                    </div>
+                    <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">구분</label><select id="debt-type" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-800"><option value="주담대">주담대</option><option value="신용대출">신용대출</option><option value="기타부채">기타부채</option></select></div>
+                    <div class="lg:col-span-3"><label class="block text-[11px] font-bold text-slate-600 mb-1">대출명</label><input type="text" id="debt-name" placeholder="예: 카카오뱅크 주담대" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-800"></div>
+                    <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">상환 방식</label><select id="debt-method" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-indigo-700"><option value="equal_pi">원리금균등상환</option><option value="equal_p">원금균등상환</option><option value="bullet">만기일시상환</option></select></div>
+                    <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">총 대출액 (원)</label><input type="number" id="debt-principal" placeholder="420000000" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold"></div>
+                    <div class="lg:col-span-1"><label class="block text-[11px] font-bold text-slate-600 mb-1">연이율(%)</label><input type="number" step="0.01" id="debt-rate" placeholder="3.8" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold"></div>
+                    <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">상환기간(개월)</label><input type="number" id="debt-months" placeholder="360" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold"></div>
+                    <div class="lg:col-span-3"><label class="block text-[11px] font-bold text-slate-600 mb-1">남은 원금 (원)</label><input type="number" id="debt-remaining" placeholder="미입력 시 총 대출액 기준" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right font-bold text-rose-700"></div>
+                    <div class="lg:col-span-3"><label class="block text-[11px] font-bold text-slate-600 mb-1">경과 개월 (선택)</label><input type="number" id="debt-elapsed" placeholder="0" class="w-full border border-slate-300 p-2 rounded-lg bg-white text-right"></div>
+                    <div class="lg:col-span-6 flex items-end"><button onclick="addDebtItem()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-lg p-2.5 transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-plus"></i> 대출 추가하기</button></div>
                 </div>
             </div>
-
             <div id="debt-list-container" class="space-y-4"></div>
         </section>
 
@@ -571,7 +505,7 @@
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                     <span id="review-current-badge" class="bg-indigo-50 text-indigo-800 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-2 border border-indigo-100">
-                        <i class="fa-solid fa-calendar-days text-indigo-600"></i> <span id="review-badge-text">[26.10월 기록 작성/조회 중]</span>
+                        <i class="fa-solid fa-calendar-days text-indigo-600"></i> <span id="review-badge-text">[26.11월 기준 조회 중]</span>
                     </span>
                     <div class="flex items-center gap-1.5 border border-slate-200 px-3 py-1.5 rounded-xl bg-slate-50/50 text-xs font-bold text-slate-800">
                         <input type="month" id="review-selected-month" onchange="loadReviewMonthData()" class="bg-transparent focus:outline-none cursor-pointer">
@@ -581,7 +515,7 @@
                     </div>
                 </div>
                 <button onclick="saveCurrentMonthData()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i class="fa-solid fa-floppy-disk text-xs"></i> <span id="save-btn-review-label">[월간 리뷰] 26.10월 기록 동기화/저장</span>
+                    <i class="fa-solid fa-floppy-disk text-xs"></i> <span id="save-btn-review-label">[월간 리뷰] 26.11월 기록 동기화/저장</span>
                 </button>
             </div>
 
@@ -597,43 +531,18 @@
                 <div id="account-balance-inputs" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs"></div>
             </div>
 
-
-
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
-                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="text-slate-500 block font-semibold">총 수입</span>
-                    <span class="text-sm sm:text-base font-black text-slate-800 block" id="rev-total-income">0 원</span>
-                    <span class="text-[10px] font-bold text-slate-400" id="rev-total-income-rate">100.0 %</span>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="text-slate-500 block font-semibold">실제 저축</span>
-                    <span class="text-sm sm:text-base font-black text-emerald-600 block" id="rev-savings-amount">0 원</span>
-                    <span class="text-[10px] font-bold text-emerald-500" id="rev-savings-rate">0.0 %</span>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="text-slate-500 block font-semibold">총 고정 지출</span>
-                    <span class="text-sm sm:text-base font-black text-indigo-600 block" id="rev-fixed-expense-amount">0 원</span>
-                    <span class="text-[10px] font-bold text-indigo-500" id="rev-fixed-expense-rate">0.0 %</span>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="text-slate-500 block font-semibold">총 변동 지출</span>
-                    <span class="text-sm sm:text-base font-black text-amber-600 block" id="rev-variable-expense-amount">0 원</span>
-                    <span class="text-[10px] font-bold text-amber-500" id="rev-variable-expense-rate">0.0 %</span>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
-                    <span class="text-slate-500 block font-semibold">전월 대비 순자산 증감</span>
-                    <span class="text-sm sm:text-base font-black text-slate-800 block" id="rev-net-asset-diff">0 원</span>
-                    <span class="text-[10px] font-bold text-slate-400" id="rev-net-asset-diff-rate">0.0 %</span>
-                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-500 block font-semibold">총 수입</span><span class="text-sm sm:text-base font-black text-slate-800 block" id="rev-total-income">0 원</span><span class="text-[10px] font-bold text-slate-400" id="rev-total-income-rate">100.0 %</span></div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-500 block font-semibold">실제 저축</span><span class="text-sm sm:text-base font-black text-emerald-600 block" id="rev-savings-amount">0 원</span><span class="text-[10px] font-bold text-emerald-500" id="rev-savings-rate">0.0 %</span></div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-500 block font-semibold">총 고정 지출</span><span class="text-sm sm:text-base font-black text-indigo-600 block" id="rev-fixed-expense-amount">0 원</span><span class="text-[10px] font-bold text-indigo-500" id="rev-fixed-expense-rate">0.0 %</span></div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-500 block font-semibold">총 변동 지출</span><span class="text-sm sm:text-base font-black text-amber-600 block" id="rev-variable-expense-amount">0 원</span><span class="text-[10px] font-bold text-amber-500" id="rev-variable-expense-rate">0.0 %</span></div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1"><span class="text-slate-500 block font-semibold">전월 대비 순자산 증감</span><span class="text-sm sm:text-base font-black text-slate-800 block" id="rev-net-asset-diff">0 원</span><span class="text-[10px] font-bold text-slate-400" id="rev-net-asset-diff-rate">0.0 %</span></div>
             </div>
 
-            
             <div id="review-savings-goal-section" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bullseye text-emerald-600"></i> 목표 저축률 & 비상금/잉여금 달성 현황
-                        </h3>
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-bullseye text-emerald-600"></i> 목표 저축률 & 비상금/잉여금 달성 현황</h3>
                         <p class="text-[11px] text-slate-500">변동 지출 전체가 비상금/잉여금에서 차감되는 기준으로 계산합니다.</p>
                     </div>
                     <div id="rev-goal-summary" class="text-xs font-extrabold text-slate-700"></div>
@@ -641,16 +550,12 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                     <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="rounded-2xl p-4 border-2 border-dashed border-indigo-400 bg-indigo-50/40 flex flex-col justify-between space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-indigo-800">목표 저축 (비상금/잉여금)</span>
-                            </div>
+                            <span class="text-xs font-extrabold text-indigo-800">목표 저축 (비상금/잉여금)</span>
                             <div class="text-xl font-black text-indigo-900" id="rev-target-savings-amount">0 원</div>
                             <div class="text-xs font-bold text-indigo-700" id="rev-target-savings-rate">목표 저축률 0.0%</div>
                         </div>
                         <div class="rounded-2xl p-4 border-2 border-solid border-emerald-600 bg-emerald-500/15 flex flex-col justify-between space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-emerald-900">실제 저축 (변동지출 차감 후)</span>
-                            </div>
+                            <span class="text-xs font-extrabold text-emerald-900">실제 저축 (변동지출 차감 후)</span>
                             <div class="text-xl font-black text-emerald-900" id="rev-actual-savings-amount">0 원</div>
                             <div class="text-xs font-bold text-emerald-800" id="rev-actual-savings-rate">실제 저축률 0.0%</div>
                         </div>
@@ -667,22 +572,19 @@
 
             <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3 pb-1">
-                    <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-column text-indigo-600"></i> 카테고리별 월간 비교
-                    </h3>
+                    <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-2"><i class="fa-solid fa-chart-column text-indigo-600"></i> 카테고리별 월간 비교</h3>
                     <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200/70 text-xs font-bold">
                         <button onclick="setReviewExpenseType('variable')" id="rev-btn-var" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">변동 지출</button>
                         <button onclick="setReviewExpenseType('fixed')" id="rev-btn-fix" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition">고정 지출</button>
                         <button onclick="setReviewExpenseType('income')" id="rev-btn-inc" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition">수입</button>
                     </div>
                 </div>
-
                 <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 sm:px-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2 text-xs">
                         <span class="font-bold text-slate-700 mr-1">기간 설정:</span>
-                        <input type="month" id="review-trend-start-month" value="2026-01" onchange="onReviewTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="month" id="review-trend-start-month" value="2026-01" onchange="onReviewTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-white">
                         <span class="text-slate-400 font-bold">~</span>
-                        <input type="month" id="review-trend-end-month" value="2026-12" onchange="onReviewTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="month" id="review-trend-end-month" value="2026-12" onchange="onReviewTrendPeriodChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 bg-white">
                         <div class="flex items-center gap-1 ml-1">
                             <button type="button" onclick="setReviewTrendPreset('3m')" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">3개월</button>
                             <button type="button" onclick="setReviewTrendPreset('6m')" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">6개월</button>
@@ -690,12 +592,8 @@
                             <button type="button" onclick="setReviewTrendPreset('all')" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">전체</button>
                         </div>
                     </div>
-                    
                 </div>
-
-                <div class="h-80 relative pt-2">
-                    <canvas id="review-comparison-chart"></canvas>
-                </div>
+                <div class="h-80 relative pt-2"><canvas id="review-comparison-chart"></canvas></div>
             </div>
 
             <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
@@ -709,44 +607,26 @@
                         <button onclick="saveMonthlyReflection()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-sm">회고 및 다음 달 다짐 저장</button>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div class="border border-slate-200/90 rounded-2xl p-4 sm:p-5 bg-white flex flex-col justify-between min-h-[210px]">
                         <div class="flex justify-between items-center mb-3">
                             <span id="prev-checklist-title" class="text-xs sm:text-sm font-extrabold text-slate-800">전월 다짐 점검</span>
-                            <span id="prev-checklist-month-tag" class="text-[11px] font-bold text-slate-400">[2026-11 기준]</span>
+                            <span id="prev-checklist-month-tag" class="text-[11px] font-bold text-slate-400">[2026-10 기준]</span>
                         </div>
                         <div id="prev-resolution-checklist-body" class="flex-grow flex items-center">
                             <p class="text-xs text-slate-400 font-medium">저장된 지난달 다짐이 없습니다. '지난달 다짐 불러오기'를 눌러보세요.</p>
                         </div>
                     </div>
-
                     <div class="border border-slate-200/90 rounded-2xl p-4 sm:p-5 bg-white space-y-3">
                         <div class="text-xs sm:text-sm font-extrabold text-slate-800 mb-2">다음 달 목표/다짐 (총 3가지)</div>
-                        <div class="flex items-center gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
-                            <input type="text" id="next-goal-1" placeholder="예: 외식 횟수 주 2회로 제한하기" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
-                            <input type="text" id="next-goal-2" placeholder="예: 비상금 통장에서 추가 지출 안 하기" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
-                            <input type="text" id="next-goal-3" placeholder="예: 주식 저가 매수 적립 30만원 달성" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
+                        <div class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">1</span><input type="text" id="next-goal-1" placeholder="예: 외식 횟수 주 2회로 제한하기" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800"></div>
+                        <div class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">2</span><input type="text" id="next-goal-2" placeholder="예: 비상금 통장에서 추가 지출 안 하기" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800"></div>
+                        <div class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">3</span><input type="text" id="next-goal-3" placeholder="예: 주식 저가 매수 적립 30만원 달성" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800"></div>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-                    <div class="space-y-2">
-                        <label for="euna-one-line-review" class="block text-xs sm:text-sm font-extrabold text-rose-700">은아의 월간 한줄 회고</label>
-                        <textarea id="euna-one-line-review" rows="3" placeholder="이번 달 지출 및 자산에 대한 은아의 한줄 회고..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 resize-y min-h-[76px]"></textarea>
-                    </div>
-                    <div class="space-y-2">
-                        <label for="taejun-one-line-review" class="block text-xs sm:text-sm font-extrabold text-sky-700">태준의 월간 한줄 회고</label>
-                        <textarea id="taejun-one-line-review" rows="3" placeholder="이번 달 지출 및 자산에 대한 태준의 한줄 회고..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 resize-y min-h-[76px]"></textarea>
-                    </div>
+                    <div class="space-y-2"><label for="euna-one-line-review" class="block text-xs sm:text-sm font-extrabold text-rose-700">은아의 월간 한줄 회고</label><textarea id="euna-one-line-review" rows="3" placeholder="이번 달 지출 및 자산에 대한 은아의 한줄 회고..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-800 resize-y min-h-[76px]"></textarea></div>
+                    <div class="space-y-2"><label for="taejun-one-line-review" class="block text-xs sm:text-sm font-extrabold text-sky-700">태준의 월간 한줄 회고</label><textarea id="taejun-one-line-review" rows="3" placeholder="이번 달 지출 및 자산에 대한 태준의 한줄 회고..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-800 resize-y min-h-[76px]"></textarea></div>
                 </div>
             </div>
         </section>
@@ -754,16 +634,10 @@
         <!-- TAB 5: 고정 지출 일정 -->
         <section id="tab-schedules" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
-                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5"><i class="fa-regular fa-clock text-indigo-600"></i> 매달 자동이체 & 카드값 지출 일정 설정</h2>
-                </div>
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3"><h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5"><i class="fa-regular fa-clock text-indigo-600"></i> 매달 자동이체 & 카드값 지출 일정 설정</h2></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-2 text-xs bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
                     <div class="md:col-span-2"><input type="number" id="sch-day" placeholder="일자 (1~31)" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold"></div>
-                    <div class="md:col-span-2">
-                        <select id="sch-owner" onchange="updateScheduleAccountSelect()" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-700">
-                            <option value="common">부부 공통</option><option value="euna">은아</option><option value="taejun">태준</option>
-                        </select>
-                    </div>
+                    <div class="md:col-span-2"><select id="sch-owner" onchange="updateScheduleAccountSelect()" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-700"><option value="common">부부 공통</option><option value="euna">은아</option><option value="taejun">태준</option></select></div>
                     <div class="md:col-span-2"><select id="sch-category" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-medium text-slate-800"></select></div>
                     <div class="md:col-span-2"><input type="text" id="sch-title" placeholder="지출 명칭" class="w-full border border-slate-300 p-2 rounded-lg bg-white"></div>
                     <div class="md:col-span-2"><select id="sch-account" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-medium text-slate-800"></select></div>
@@ -772,11 +646,7 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse min-w-[600px]">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold">
-                                <th class="p-3 w-8"></th><th class="p-3">날짜</th><th class="p-3">소유 구분</th><th class="p-3">카테고리</th><th class="p-3">지출 명칭</th><th class="p-3">관련 통장</th><th class="p-3 text-right">금액</th><th class="p-3 text-center">삭제</th>
-                            </tr>
-                        </thead>
+                        <thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold"><th class="p-3 w-8"></th><th class="p-3">날짜</th><th class="p-3">소유 구분</th><th class="p-3">카테고리</th><th class="p-3">지출 명칭</th><th class="p-3">관련 통장</th><th class="p-3 text-right">금액</th><th class="p-3 text-center">삭제</th></tr></thead>
                         <tbody id="schedule-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
@@ -787,21 +657,13 @@
         <section id="tab-settings" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200/90 shadow-sm space-y-4 relative overflow-hidden">
                 <div class="bg-emerald-500/10 -mx-5 -mt-5 p-4 border-b border-emerald-200/80 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-sm font-black text-emerald-900 flex items-center gap-2"><i class="fa-solid fa-table text-emerald-600 text-base"></i> Google Sheets Apps Script 실시간 연동 설정</h2>
-                    </div>
+                    <div><h2 class="text-sm font-black text-emerald-900 flex items-center gap-2"><i class="fa-solid fa-table text-emerald-600 text-base"></i> Google Sheets Apps Script 실시간 연동 설정</h2></div>
                     <span id="sheets-setting-status" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">연동 대기 중</span>
                 </div>
                 <div class="space-y-3 pt-1">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script 웹 앱 URL (/exec)</label>
-                            <input type="text" id="sheets-webapp-url" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">보안 비밀키 (SECRET_KEY)</label>
-                            <input type="text" id="sheets-secret-key" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
-                        </div>
+                        <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script 웹 앱 URL (/exec)</label><input type="text" id="sheets-webapp-url" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-mono bg-slate-50"></div>
+                        <div><label class="block text-xs font-bold text-slate-700 mb-1">보안 비밀키 (SECRET_KEY)</label><input type="text" id="sheets-secret-key" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-mono bg-slate-50"></div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="saveAndConnectSheets()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-plug text-xs"></i> Google Sheets 저장 및 연결</button>
@@ -812,40 +674,28 @@
             </div>
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-diagram-project text-emerald-600"></i> 통장 쪼개기 설정</h2>
-                </div>
+                <div class="border-b border-slate-100 pb-3"><h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-diagram-project text-emerald-600"></i> 통장 쪼개기 설정</h2></div>
                 <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-2 text-xs">
                         <div class="md:col-span-3"><select id="split-account-select" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-800"></select></div>
                         <div class="md:col-span-6"><input type="text" id="split-purpose-input" placeholder="통장 쪼개기 표기 목적 (예: 공통 생활비 통장)" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-medium"></div>
                         <div class="md:col-span-3"><input type="number" id="split-amount-input" placeholder="이체 금액 (원)" class="w-full border border-slate-300 p-2 rounded-lg bg-white font-bold text-right"></div>
                     </div>
-                    <div class="flex items-center justify-end">
-                        <button onclick="addSplitRule()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2 rounded-lg transition shadow-sm">통장 규칙 추가</button>
-                    </div>
+                    <div class="flex items-center justify-end"><button onclick="addSplitRule()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2 rounded-lg transition shadow-sm">통장 규칙 추가</button></div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse min-w-[550px]">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold">
-                                <th class="p-3 w-8"></th><th class="p-3 w-20">소유자</th><th class="p-3 w-28">은행/증권사</th><th class="p-3">통장 표시명</th><th class="p-3 text-right w-36">이체 금액</th><th class="p-3 text-center w-16">삭제</th>
-                            </tr>
-                        </thead>
+                        <thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold"><th class="p-3 w-8"></th><th class="p-3 w-20">소유자</th><th class="p-3 w-28">은행/증권사</th><th class="p-3">통장 표시명</th><th class="p-3 text-right w-36">이체 금액</th><th class="p-3 text-center w-16">삭제</th></tr></thead>
                         <tbody id="split-rules-list-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
-                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-building-columns text-indigo-600"></i> 유효 통장 목록 및 자산 집계 체크 설정</h2>
-                </div>
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3"><h2 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-building-columns text-indigo-600"></i> 유효 통장 목록 및 자산 집계 체크 설정</h2></div>
                 <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
                     <div class="flex flex-col md:flex-row items-center gap-2.5 text-xs">
-                        <select id="setting-acc-owner" class="w-full md:w-28 border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-800">
-                            <option value="euna">은아</option><option value="taejun">태준</option><option value="common">공통</option>
-                        </select>
+                        <select id="setting-acc-owner" class="w-full md:w-28 border border-slate-300 p-2 rounded-lg bg-white font-bold text-slate-800"><option value="euna">은아</option><option value="taejun">태준</option><option value="common">공통</option></select>
                         <input type="text" id="setting-acc-bank" placeholder="은행/증권사" class="w-full md:w-36 border border-slate-300 p-2 rounded-lg bg-white font-bold text-indigo-600">
                         <input type="text" id="setting-acc-name" placeholder="통장 이름" class="w-full md:flex-grow border border-slate-300 p-2 rounded-lg bg-white font-medium text-slate-800">
                         <div class="flex items-center gap-3 py-1 shrink-0">
@@ -857,11 +707,7 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse min-w-[600px]">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold">
-                                <th class="p-3 w-8"></th><th class="p-3 w-16">소유자</th><th class="p-3 w-28">은행/증권사</th><th class="p-3">통장 표시명</th><th class="p-3 text-center w-36">일반 금융자산</th><th class="p-3 text-center w-36">개인연금</th><th class="p-3 text-center w-16">삭제</th>
-                            </tr>
-                        </thead>
+                        <thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold"><th class="p-3 w-8"></th><th class="p-3 w-16">소유자</th><th class="p-3 w-28">은행/증권사</th><th class="p-3">통장 표시명</th><th class="p-3 text-center w-36">일반 금융자산</th><th class="p-3 text-center w-36">개인연금</th><th class="p-3 text-center w-16">삭제</th></tr></thead>
                         <tbody id="settings-account-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
@@ -873,40 +719,24 @@
                     <p class="text-[11px] text-slate-500 mt-0.5">추가/삭제한 카테고리는 월별 가계부, 고정 지출 일정, 부채 관리 탭에 즉시 반영됩니다.</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                    <!-- 수입 카테고리 -->
                     <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
                         <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-wallet"></i> 수입 카테고리</div>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="new-inc-cat-input" placeholder="예: 상여금" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none">
-                            <button onclick="addCategoryItem('incomeCategories', 'new-inc-cat-input')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button>
-                        </div>
+                        <div class="flex gap-1.5"><input type="text" id="new-inc-cat-input" placeholder="예: 상여금" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><button onclick="addCategoryItem('incomeCategories', 'new-inc-cat-input')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button></div>
                         <div id="settings-inc-cats-list" class="flex flex-wrap gap-1.5"></div>
                     </div>
-                    <!-- 변동 지출 카테고리 -->
                     <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
                         <div class="font-bold text-amber-700 flex items-center gap-1.5"><i class="fa-solid fa-cart-shopping"></i> 변동 지출 카테고리</div>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="new-var-cat-input" placeholder="예: 반려동물" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none">
-                            <button onclick="addCategoryItem('categories', 'new-var-cat-input')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button>
-                        </div>
+                        <div class="flex gap-1.5"><input type="text" id="new-var-cat-input" placeholder="예: 반려동물" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><button onclick="addCategoryItem('categories', 'new-var-cat-input')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button></div>
                         <div id="settings-var-cats-list" class="flex flex-wrap gap-1.5"></div>
                     </div>
-                    <!-- 고정 지출 카테고리 -->
                     <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
                         <div class="font-bold text-indigo-700 flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> 고정 지출 카테고리</div>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="new-fix-cat-input" placeholder="예: 월세" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none">
-                            <button onclick="addCategoryItem('fixedCategories', 'new-fix-cat-input')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button>
-                        </div>
+                        <div class="flex gap-1.5"><input type="text" id="new-fix-cat-input" placeholder="예: 월세" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><button onclick="addCategoryItem('fixedCategories', 'new-fix-cat-input')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button></div>
                         <div id="settings-fix-cats-list" class="flex flex-wrap gap-1.5"></div>
                     </div>
-                    <!-- 부채 구분 카테고리 -->
                     <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
                         <div class="font-bold text-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-file-invoice-dollar"></i> 부채 구분 카테고리</div>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="new-debt-cat-input" placeholder="예: 자동차할부" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none">
-                            <button onclick="addCategoryItem('debtTypes', 'new-debt-cat-input')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button>
-                        </div>
+                        <div class="flex gap-1.5"><input type="text" id="new-debt-cat-input" placeholder="예: 자동차할부" class="flex-grow border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><button onclick="addCategoryItem('debtTypes', 'new-debt-cat-input')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">추가</button></div>
                         <div id="settings-debt-cats-list" class="flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
@@ -916,10 +746,7 @@
                 <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2"><i class="fa-solid fa-database text-slate-600"></i> 데이터 백업 및 관리</h2>
                 <div class="flex flex-wrap gap-3 text-xs">
                     <button onclick="exportJSON()" class="bg-navy-950 text-white font-bold px-4 py-2.5 rounded-xl hover:bg-navy-900 transition flex items-center gap-2"><i class="fa-solid fa-download"></i> 데이터 JSON 내보내기</button>
-                    <label class="bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl hover:bg-slate-700 transition cursor-pointer flex items-center gap-2">
-                        <i class="fa-solid fa-upload"></i> 데이터 JSON 복원하기
-                        <input type="file" onchange="importJSON(event)" class="hidden" accept=".json">
-                    </label>
+                    <label class="bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl hover:bg-slate-700 transition cursor-pointer flex items-center gap-2"><i class="fa-solid fa-upload"></i> 데이터 JSON 복원하기<input type="file" onchange="importJSON(event)" class="hidden" accept=".json"></label>
                     <button onclick="resetDataToDefault()" class="bg-rose-600 text-white font-bold px-4 py-2.5 rounded-xl hover:bg-rose-700 transition flex items-center gap-2 ml-auto"><i class="fa-solid fa-rotate-left"></i> 데이터 초기화</button>
                 </div>
             </div>
@@ -944,8 +771,8 @@
         };
 
         let currentMode = 'all';
-        let currentMonth = '2026-10';
-        let calendarDate = new Date(2026, 9, 1);
+        let currentMonth = '2026-12'; // 전역 기준월: 항상 월별 가계부(M) 기준
+        let calendarDate = new Date(2026, 11, 1);
 
         let stockPieChart = null;
         let pensionPieChart = null;
@@ -964,9 +791,6 @@
         let isSheetsConnected = false;
         let sheetsSyncTimer = null;
         let draggedIndex = null;
-        let editingSavingsId = null;
-        let editingStockId = null;
-        let editingPensionId = null;
 
         const defaultAppData = {
             accounts: [
@@ -1080,6 +904,95 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
 
+        // 전역 기준월 규칙: 월별 가계부 = M, 자산 관리 = M-1, 월간 리뷰 = M-1
+        function getViewMonths(ledgerMonth = currentMonth) {
+            const m = (ledgerMonth && /^\d{4}-\d{2}$/.test(ledgerMonth)) ? ledgerMonth : currentMonth;
+            const prev = getPrevMonth(m);
+            return { ledgerMonth: m, assetMonth: prev, reviewMonth: prev };
+        }
+
+        function getEffectiveDisplayMonth(monthStr, mode = 'all') {
+            if (!monthStr) return monthStr;
+            return getPrevMonth(monthStr);
+        }
+
+        function ensureMonthEntry(monthStr) {
+            if (!monthStr) return;
+            if (!monthlyDataMap[monthStr]) {
+                monthlyDataMap[monthStr] = {
+                    salary: 0,
+                    bonus: 0,
+                    accounts: JSON.parse(JSON.stringify(appData.accounts || defaultAppData.accounts)),
+                    expenses: []
+                };
+            }
+        }
+
+        // 세 탭 중 어디서 X월을 조회하든 전역 기준월(M = 월별 가계부 월)을 역산해 모든 입력창·배지 동기화
+        function setLedgerMonthFromTab(sourceTab, queriedMonthStr) {
+            if (!queriedMonthStr || !/^\d{4}-\d{2}$/.test(queriedMonthStr)) return;
+            let ledgerMonth = queriedMonthStr;
+            if (sourceTab === 'asset-mgmt' || sourceTab === 'review') {
+                ledgerMonth = getAdjacentMonth(queriedMonthStr, +1);
+            }
+            currentMonth = ledgerMonth;
+            const { assetMonth, reviewMonth } = getViewMonths(ledgerMonth);
+
+            const monthlyInput = document.getElementById('selected-month');
+            const assetInput = document.getElementById('asset-mgmt-selected-month');
+            const reviewInput = document.getElementById('review-selected-month');
+            if (monthlyInput) monthlyInput.value = ledgerMonth;
+            if (assetInput) assetInput.value = assetMonth;
+            if (reviewInput) reviewInput.value = reviewMonth;
+
+            const [yr, mo] = ledgerMonth.split('-').map(Number);
+            calendarDate = new Date(yr, mo - 1, 1);
+
+            syncMonthLabels();
+        }
+
+        function syncMonthLabels() {
+            const { ledgerMonth, assetMonth, reviewMonth } = getViewMonths(currentMonth);
+            const shortLedger = formatDateShort(ledgerMonth);
+            const shortAsset = formatDateShort(assetMonth);
+            const shortReview = formatDateShort(reviewMonth);
+
+            const monthlyBadge = document.getElementById('monthly-badge-text');
+            if (monthlyBadge) monthlyBadge.innerText = `[${shortLedger} 기록 작성/조회 중]`;
+
+            const investBadge = document.getElementById('invest-badge-text');
+            if (investBadge) investBadge.innerText = `[${shortLedger} 기록 작성/조회 중]`;
+
+            const assetBadge = document.getElementById('asset-mgmt-badge-text');
+            if (assetBadge) assetBadge.innerText = `[${shortAsset} 자산 관리 현황 · 월별 가계부 ${shortLedger} 전월]`;
+
+            const revBadge = document.getElementById('review-badge-text');
+            if (revBadge) revBadge.innerText = `[${shortReview} 기준 조회 중 · 월별 가계부 ${shortLedger} 전월]`;
+
+            const saveMonthLbl = document.getElementById('save-btn-month-label');
+            if (saveMonthLbl) saveMonthLbl.innerText = `[월별 가계부] ${shortLedger} 기록 동기화/저장`;
+
+            const saveInvestLbl = document.getElementById('save-btn-invest-label');
+            if (saveInvestLbl) saveInvestLbl.innerText = `[저축/투자] ${shortLedger} 기록 동기화/저장`;
+
+            const saveAssetLbl = document.getElementById('save-btn-asset-label');
+            if (saveAssetLbl) saveAssetLbl.innerText = `[자산 관리] ${shortAsset} 기록 동기화/저장`;
+
+            const debtSaveLabel = document.getElementById('save-btn-debt-label');
+            if (debtSaveLabel) debtSaveLabel.innerText = `[부채 관리] ${shortLedger} 기록 동기화/저장`;
+
+            const revSaveLabel = document.getElementById('save-btn-review-label');
+            if (revSaveLabel) revSaveLabel.innerText = `[월간 리뷰] ${shortReview} 기록 동기화/저장`;
+
+            const revBalHeading = document.getElementById('review-balance-heading');
+            if (revBalHeading) {
+                revBalHeading.innerText = `${shortReview} 남아있는 통장별 잔액 입력 (월별 가계부 ${shortLedger} 기준 전월)`;
+            }
+
+            const sumMonthEl = document.getElementById('am-summary-month-label');
+            if (sumMonthEl) sumMonthEl.innerText = shortAsset;
+        }
+
         function saveToLocalStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY_MAIN, JSON.stringify(appData));
@@ -1131,7 +1044,7 @@
                     if (showToast) alert("Google Sheets 저장 실패: " + (json.message || '인증/시트 오류'));
                 } else if (res.ok) {
                     updateSheetsUIStatus(true, "온라인 (Google Sheets)");
-                    if (showToast) alert(`${formatDateShort(currentMonth)} 가계부 데이터가 전송되었습니다. (응답 형식 확인 필요)`);
+                    if (showToast) alert(`${formatDateShort(currentMonth)} 가계부 데이터가 전송되었습니다.`);
                 } else {
                     updateSheetsUIStatus(false, "저장 오류");
                     if (showToast) alert(`Google Sheets 저장 실패 (HTTP ${res.status})`);
@@ -1167,6 +1080,7 @@
         }
 
         function refreshAllUI() {
+            syncMonthLabels();
             loadMonthlyData();
             renderAccountBalances();
             renderAccountSelects();
@@ -1233,7 +1147,7 @@
                 try {
                     data = JSON.parse(rawText);
                 } catch (parseErr) {
-                    throw new Error('응답이 JSON이 아닙니다 (Apps Script 배포 권한/로그인 확인 필요): ' + rawText.slice(0, 120));
+                    throw new Error('응답이 JSON이 아닙니다: ' + rawText.slice(0, 120));
                 }
                 if (data.status === 'error') {
                     isSheetsConnected = false;
@@ -1252,8 +1166,8 @@
                     appData = data.appData;
                     if (!appData.reflections) appData.reflections = {};
                     if (!appData.categories.includes('기타')) appData.categories.push('기타');
-                if (!appData.debtTypes || !appData.debtTypes.length) appData.debtTypes = ['주담대', '신용대출', '기타부채'];
-                if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
+                    if (!appData.debtTypes || !appData.debtTypes.length) appData.debtTypes = ['주담대', '신용대출', '기타부채'];
+                    if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
                 }
                 if (data.monthlyDataMap && typeof data.monthlyDataMap === 'object') monthlyDataMap = data.monthlyDataMap;
                 if (data.kbRealEstatePrice) kbRealEstatePrice = Number(data.kbRealEstatePrice) || kbRealEstatePrice;
@@ -1264,7 +1178,7 @@
             } catch (err) {
                 isSheetsConnected = false;
                 updateSheetsUIStatus(false, "연동 실패");
-                if (showAlert) alert("Google Sheets 연결에 실패했습니다.\n" + (err && err.message ? err.message : "배포 권한(액세스: 모든 사용자) 및 웹 앱 URL을 확인하세요."));
+                if (showAlert) alert("Google Sheets 연결에 실패했습니다.\n" + (err && err.message ? err.message : ""));
             }
         }
 
@@ -1383,21 +1297,38 @@
                     : "tab-btn px-3 py-2 rounded-t-lg bg-white text-navy-950 font-bold flex items-center gap-1.5 whitespace-nowrap border-b-2 border-emerald-500";
             }
 
+            syncMonthLabels();
             if (tabId === 'asset-mgmt') renderAssetManagementDashboard();
             if (tabId === 'debt') renderDebtManagement();
-            if (tabId === 'review') { if (!handleReviewTabAccess()) return; renderReviewDashboard(); }
+            if (tabId === 'review') { renderReviewDashboard(); }
             if (tabId === 'invest') renderInvestments();
             if (tabId === 'settings') { renderSettingsAccounts(); renderSplitRules(); renderSettingsCategories(); }
         }
 
-        function renderAssetManagementDashboard() {
-            const shortDateText = formatDateShort(currentMonth);
-            const badgeEl = document.getElementById('asset-mgmt-badge-text');
-            if (badgeEl) badgeEl.innerText = `[${shortDateText} 자산 관리 현황]`;
-            const sumMonthEl = document.getElementById('am-summary-month-label');
-            if (sumMonthEl) sumMonthEl.innerText = shortDateText;
+        function loadAssetMgmtMonthData() {
+            const input = document.getElementById('asset-mgmt-selected-month');
+            if (!input || !input.value) return;
+            setLedgerMonthFromTab('asset-mgmt', input.value);
+            ensureMonthEntry(currentMonth);
+            appData.accounts = monthlyDataMap[currentMonth].accounts || appData.accounts;
+            appData.expenses = monthlyDataMap[currentMonth].expenses || [];
+            renderAssetManagementDashboard();
+            renderAccountBalances();
+            calculateMonthlySummary();
+            renderCalendar();
+            renderVariableExpenses();
+            if (!document.getElementById('tab-review')?.classList.contains('hidden')) renderReviewDashboard();
+        }
 
-            const filteredAccounts = (appData.accounts || []).filter(a => {
+        function renderAssetManagementDashboard() {
+            const { ledgerMonth, assetMonth } = getViewMonths(currentMonth);
+            syncMonthLabels();
+
+            const sourceAccounts = (monthlyDataMap[assetMonth] && Array.isArray(monthlyDataMap[assetMonth].accounts))
+                ? monthlyDataMap[assetMonth].accounts
+                : (appData.accounts || []);
+
+            const filteredAccounts = sourceAccounts.filter(a => {
                 if (currentMode === 'euna') return a.owner === 'euna' || a.owner === 'common';
                 if (currentMode === 'taejun') return a.owner === 'taejun';
                 return true;
@@ -1423,11 +1354,10 @@
             document.getElementById('am-net-asset').innerText = `${netAsset.toLocaleString()} 원`;
             document.getElementById('am-total-asset').innerText = `${totalAsset.toLocaleString()} 원`;
 
-            renderOwnerSummaryCards();
-            updateAssetGoalCalculation();
+            renderOwnerSummaryCards(assetMonth);
+            updateAssetGoalCalculation(assetMonth);
             renderAssetManagementCharts();
         }
-
 
         function getModeIncomeForMonth(monthStr, mode) {
             const md = monthlyDataMap[monthStr] || {};
@@ -1443,7 +1373,6 @@
             if (!byOwner.has(legacyOwner) && legacySum > 0) {
                 byOwner.set(legacyOwner, legacySum);
             }
-
             if (mode === 'all') {
                 return Array.from(byOwner.values()).reduce((s, v) => s + v, 0);
             }
@@ -1457,13 +1386,9 @@
         function getOwnerReviewActualSavings(monthStr, ownerKey) {
             const md = monthlyDataMap[monthStr] || {};
             const totalIn = getOwnerIncomeForMonth(monthStr, ownerKey);
-            const fixed = (appData.schedules || [])
-                .filter(sc => (sc.owner || 'common') === ownerKey)
-                .reduce((s, sc) => s + (Number(sc.amount) || 0), 0);
             const varExp = (md.expenses || [])
                 .filter(e => (e.owner || 'common') === ownerKey)
                 .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-            const totalExp = fixed + varExp;
             const filteredRules = (appData.splitRules || []).filter(r => {
                 const acc = (appData.accounts || []).find(a => a.id === r.accountId);
                 const accOwner = acc ? (acc.owner || 'common') : 'common';
@@ -1474,10 +1399,10 @@
             return targetEmergency - varExp;
         }
 
-        function renderOwnerSummaryCards() {
+        function renderOwnerSummaryCards(targetMonth = getViewMonths(currentMonth).assetMonth) {
             const container = document.getElementById('am-owner-summary-cards');
             if (!container) return;
-            const md = monthlyDataMap[currentMonth] || { salary: 0, bonus: 0, expenses: [] };
+            const md = monthlyDataMap[targetMonth] || { salary: 0, bonus: 0, expenses: [] };
             const owners = [
                 { key: 'euna', label: '은아', badgeClass: 'bg-rose-100 text-rose-700', borderClass: 'border-rose-200/80' },
                 { key: 'taejun', label: '태준', badgeClass: 'bg-sky-100 text-sky-700', borderClass: 'border-sky-200/80' },
@@ -1486,13 +1411,13 @@
             container.innerHTML = owners.map(o => {
                 const varExp = (md.expenses || []).filter(e => e.owner === o.key).reduce((s, e) => s + (e.amount || 0), 0);
                 const fixExp = (appData.schedules || []).filter(sc => sc.owner === o.key).reduce((s, sc) => s + (sc.amount || 0), 0);
-                const savSum = getOwnerReviewActualSavings(currentMonth, o.key);
-                const incDisplay = getOwnerIncomeForMonth(currentMonth, o.key);
+                const savSum = getOwnerReviewActualSavings(targetMonth, o.key);
+                const incDisplay = getOwnerIncomeForMonth(targetMonth, o.key);
                 return `
                     <div class="bg-slate-50/70 rounded-xl p-4 border ${o.borderClass} space-y-2.5">
                         <div class="flex items-center justify-between border-b border-slate-200/60 pb-2">
                             <span class="px-2 py-0.5 rounded font-bold text-xs ${o.badgeClass}">${o.label}</span>
-                            <span class="text-[11px] text-slate-400 font-semibold">${formatDateShort(currentMonth)}</span>
+                            <span class="text-[11px] text-slate-400 font-semibold">${formatDateShort(targetMonth)}</span>
                         </div>
                         <div class="space-y-1.5 font-semibold">
                             <div class="flex justify-between"><span class="text-slate-500">수입</span><span class="font-bold text-slate-900">${incDisplay.toLocaleString()} 원</span></div>
@@ -1504,7 +1429,6 @@
             }).join('');
         }
 
-        
         const barValueLabelPlugin = {
             id: 'barValueLabelPlugin',
             afterDatasetsDraw(chart) {
@@ -1539,15 +1463,11 @@
                 ...((appData.assetHistory || []).map(h => h.month).filter(Boolean)),
                 currentMonth
             ])).filter(m => /^\d{4}-\d{2}$/.test(m)).sort();
-
             if (!allKeys.length) return [currentMonth];
-
             let startVal = startEl && startEl.value ? startEl.value : allKeys[0];
             let endVal = endEl && endEl.value ? endEl.value : allKeys[allKeys.length - 1];
             if (startVal > endVal) {
-                const tmp = startVal;
-                startVal = endVal;
-                endVal = tmp;
+                const tmp = startVal; startVal = endVal; endVal = tmp;
                 if (startEl) startEl.value = startVal;
                 if (endEl) endEl.value = endVal;
             }
@@ -1555,9 +1475,7 @@
             return filtered.length ? filtered : [startVal];
         }
 
-        function onAssetTrendPeriodChange() {
-            renderAssetManagementCharts();
-        }
+        function onAssetTrendPeriodChange() { renderAssetManagementCharts(); }
 
         function setAssetTrendPreset(preset) {
             const startEl = document.getElementById('am-trend-start-month');
@@ -1570,11 +1488,8 @@
             if (!allKeys.length) return;
             const endMonth = allKeys[allKeys.length - 1];
             let startMonth = allKeys[0];
-            if (preset === '3m') {
-                startMonth = getAdjacentMonth(endMonth, -2);
-            } else if (preset === '6m') {
-                startMonth = getAdjacentMonth(endMonth, -5);
-            }
+            if (preset === '3m') startMonth = getAdjacentMonth(endMonth, -2);
+            else if (preset === '6m') startMonth = getAdjacentMonth(endMonth, -5);
             if (startEl) startEl.value = startMonth;
             if (endEl) endEl.value = endMonth;
             renderAssetManagementCharts();
@@ -1584,13 +1499,7 @@
             const monthsKeys = getAssetTrendMonths();
             const monthsShort = monthsKeys.map(m => formatDateShort(m));
             const isMatchOwner = (owner) => currentMode === 'euna' ? (owner === 'euna' || owner === 'common') : currentMode === 'taejun' ? owner === 'taejun' : true;
-
-            const incData = monthsKeys.map(m => {
-                const md = monthlyDataMap[m];
-                if (!md) return 0;
-                return getModeIncomeForMonth(m, currentMode);
-            });
-
+            const incData = monthsKeys.map(m => monthlyDataMap[m] ? getModeIncomeForMonth(m, currentMode) : 0);
             const expData = monthsKeys.map((m, idx) => {
                 const md = monthlyDataMap[m];
                 if (!md) return 0;
@@ -1598,7 +1507,6 @@
                 const fixExp = (appData.schedules || []).filter(sc => isMatchOwner(sc.owner)).reduce((s, sc) => s + (sc.amount || 0), 0);
                 return (incData[idx] > 0 || varExp > 0) ? (varExp + fixExp) : 0;
             });
-
             const savData = incData.map((inc, i) => inc - expData[i]);
 
             const ctxIncSav = document.getElementById('chart-am-income-savings');
@@ -1606,17 +1514,10 @@
                 if (chartAmIncomeSavings) chartAmIncomeSavings.destroy();
                 chartAmIncomeSavings = new Chart(ctxIncSav.getContext('2d'), {
                     type: 'bar',
-                    data: {
-                        labels: monthsShort,
-                        datasets: [
-                            { label: '수입액', data: incData, backgroundColor: '#60a5fa', borderRadius: 4 },
-                            { label: '저축액', data: savData, backgroundColor: '#34d399', borderRadius: 4 }
-                        ]
-                    },
+                    data: { labels: monthsShort, datasets: [{ label: '수입액', data: incData, backgroundColor: '#60a5fa', borderRadius: 4 }, { label: '저축액', data: savData, backgroundColor: '#34d399', borderRadius: 4 }] },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
                 });
             }
-
             const ctxExp = document.getElementById('chart-am-expense');
             if (ctxExp) {
                 if (chartAmExpense) chartAmExpense.destroy();
@@ -1627,29 +1528,13 @@
                 });
             }
         }
+
         function loadMonthlyData() {
-            const inputMonth = document.getElementById('selected-month').value;
+            const inputMonth = document.getElementById('selected-month')?.value || currentMonth;
             if (!inputMonth) return;
-            currentMonth = inputMonth;
-            const [yr, mo] = inputMonth.split('-').map(Number);
-            calendarDate = new Date(yr, mo - 1, 1);
+            setLedgerMonthFromTab('monthly', inputMonth);
+            ensureMonthEntry(currentMonth);
 
-            const shortDateText = formatDateShort(currentMonth);
-            document.getElementById('monthly-badge-text').innerText = `[${shortDateText} 기록 작성/조회 중]`;
-            document.getElementById('invest-badge-text').innerText = `[${shortDateText} 기록 작성/조회 중]`;
-            document.getElementById('review-badge-text').innerText = `[${shortDateText} 기록 작성/조회 중]`;
-            document.getElementById('save-btn-month-label').innerText = `[월별 가계부] ${shortDateText} 기록 동기화/저장`;
-            document.getElementById('save-btn-invest-label').innerText = `[저축/투자] ${shortDateText} 기록 동기화/저장`;
-            const debtSaveLabel = document.getElementById('save-btn-debt-label');
-            if (debtSaveLabel) debtSaveLabel.innerText = `[부채 관리] ${shortDateText} 기록 동기화/저장`;
-            const revSaveLabel = document.getElementById('save-btn-review-label');
-            if (revSaveLabel) revSaveLabel.innerText = `[월간 리뷰] ${shortDateText} 기록 동기화/저장`;
-            const revBalHeading = document.getElementById('review-balance-heading');
-            if (revBalHeading) revBalHeading.innerText = `${shortDateText} 남아있는 통장별 잔액 입력`;
-
-            if (!monthlyDataMap[currentMonth]) {
-                monthlyDataMap[currentMonth] = { salary: 0, bonus: 0, accounts: JSON.parse(JSON.stringify(appData.accounts)), expenses: [] };
-            }
             appData.accounts = monthlyDataMap[currentMonth].accounts || appData.accounts;
             appData.expenses = monthlyDataMap[currentMonth].expenses || [];
             const mdCur = monthlyDataMap[currentMonth];
@@ -1662,29 +1547,19 @@
             if (salCatEl) salCatEl.innerHTML = catOpts;
             if (bonCatEl) bonCatEl.innerHTML = catOpts;
 
-            const salLabelEl = document.getElementById('input-salary-label');
-            const bonLabelEl = document.getElementById('input-bonus-label');
             const legacyOwner = mdCur.salaryOwner || mdCur.bonusOwner || 'common';
             const sourceInc = modeInc || (legacyOwner === modeOwnerKey ? mdCur : null);
             if (sourceInc) {
                 document.getElementById('input-salary').value = sourceInc.salary || '';
                 document.getElementById('input-bonus').value = sourceInc.bonus || '';
-                if (salLabelEl) salLabelEl.value = sourceInc.salaryLabel ?? '';
-                if (bonLabelEl) bonLabelEl.value = sourceInc.bonusLabel ?? '';
                 if (salCatEl) salCatEl.value = sourceInc.salaryCategory || incCats[0] || '월급';
                 if (bonCatEl) bonCatEl.value = sourceInc.bonusCategory || incCats[1] || incCats[0] || '부수입/상여금/성과급';
             } else {
                 document.getElementById('input-salary').value = '';
                 document.getElementById('input-bonus').value = '';
-                if (salLabelEl) salLabelEl.value = '';
-                if (bonLabelEl) bonLabelEl.value = '';
                 if (salCatEl) salCatEl.value = incCats[0] || '월급';
                 if (bonCatEl) bonCatEl.value = incCats[1] || incCats[0] || '부수입/상여금/성과급';
             }
-            if (document.getElementById('btn-save-prev-asset-label')) document.getElementById('btn-save-prev-asset-label').innerText = `${formatDateShort(getPrevMonth(currentMonth))} 자산으로 확정/기록`;
-
-            const picker = document.getElementById('review-target-month-picker');
-            if (picker && !picker.dataset.userPicked) picker.value = currentMonth;
 
             renderAccountBalances();
             renderVariableExpenses();
@@ -1693,6 +1568,7 @@
             renderAccountSelects();
             renderSchedules();
             if (!document.getElementById('tab-asset-mgmt')?.classList.contains('hidden')) renderAssetManagementDashboard();
+            if (!document.getElementById('tab-review')?.classList.contains('hidden')) renderReviewDashboard();
         }
 
         function renderAccountBalances() {
@@ -1739,30 +1615,8 @@
             });
         }
 
-
-        function saveIncomeLabels() {
-            if (!monthlyDataMap[currentMonth]) {
-                monthlyDataMap[currentMonth] = { salary: 0, bonus: 0, accounts: JSON.parse(JSON.stringify(appData.accounts)), expenses: [] };
-            }
-            const salLabel = (document.getElementById('input-salary-label')?.value || '').trim();
-            const bonLabel = (document.getElementById('input-bonus-label')?.value || '').trim();
-            monthlyDataMap[currentMonth].salaryLabel = salLabel;
-            monthlyDataMap[currentMonth].bonusLabel = bonLabel;
-            const ownerKey = currentMode === 'all' ? 'common' : currentMode;
-            if (Array.isArray(monthlyDataMap[currentMonth].incomes)) {
-                const idx = monthlyDataMap[currentMonth].incomes.findIndex(i => (i.owner || 'common') === ownerKey && i.type === 'summary');
-                if (idx >= 0) {
-                    monthlyDataMap[currentMonth].incomes[idx].salaryLabel = salLabel;
-                    monthlyDataMap[currentMonth].incomes[idx].bonusLabel = bonLabel;
-                }
-            }
-            saveToLocalStorage();
-        }
-
         function saveIncomeCategories() {
-            if (!monthlyDataMap[currentMonth]) {
-                monthlyDataMap[currentMonth] = { salary: 0, bonus: 0, accounts: JSON.parse(JSON.stringify(appData.accounts)), expenses: [] };
-            }
+            ensureMonthEntry(currentMonth);
             const salCat = document.getElementById('input-salary-category')?.value || '월급';
             const bonCat = document.getElementById('input-bonus-category')?.value || '부수입/상여금/성과급';
             monthlyDataMap[currentMonth].salaryCategory = salCat;
@@ -1781,15 +1635,9 @@
         function calculateMonthlySummary() {
             const sal = parseFloat(document.getElementById('input-salary').value) || 0;
             const bon = parseFloat(document.getElementById('input-bonus').value) || 0;
-            const salLabel = (document.getElementById('input-salary-label')?.value || '').trim();
-            const bonLabel = (document.getElementById('input-bonus-label')?.value || '').trim();
             if (monthlyDataMap[currentMonth]) {
                 const ownerKey = currentMode === 'all' ? 'common' : currentMode;
-                monthlyDataMap[currentMonth].salaryLabel = salLabel;
-                monthlyDataMap[currentMonth].bonusLabel = bonLabel;
-                if (!Array.isArray(monthlyDataMap[currentMonth].incomes)) {
-                    monthlyDataMap[currentMonth].incomes = [];
-                }
+                if (!Array.isArray(monthlyDataMap[currentMonth].incomes)) monthlyDataMap[currentMonth].incomes = [];
                 const idx = monthlyDataMap[currentMonth].incomes.findIndex(i => (i.owner || 'common') === ownerKey && i.type === 'summary');
                 const salCat = document.getElementById('input-salary-category')?.value || monthlyDataMap[currentMonth].salaryCategory || '월급';
                 const bonCat = document.getElementById('input-bonus-category')?.value || monthlyDataMap[currentMonth].bonusCategory || '부수입/상여금/성과급';
@@ -1799,12 +1647,10 @@
                     monthlyDataMap[currentMonth].incomes[idx].amount = sal + bon;
                     monthlyDataMap[currentMonth].incomes[idx].salary = sal;
                     monthlyDataMap[currentMonth].incomes[idx].bonus = bon;
-                    monthlyDataMap[currentMonth].incomes[idx].salaryLabel = salLabel;
-                    monthlyDataMap[currentMonth].incomes[idx].bonusLabel = bonLabel;
                     monthlyDataMap[currentMonth].incomes[idx].salaryCategory = salCat;
                     monthlyDataMap[currentMonth].incomes[idx].bonusCategory = bonCat;
-                } else if (sal + bon > 0 || salLabel || bonLabel) {
-                    monthlyDataMap[currentMonth].incomes.push({ id: 'inc_' + ownerKey, owner: ownerKey, type: 'summary', salary: sal, bonus: bon, salaryLabel: salLabel, bonusLabel: bonLabel, salaryCategory: salCat, bonusCategory: bonCat, amount: sal + bon });
+                } else if (sal + bon > 0) {
+                    monthlyDataMap[currentMonth].incomes.push({ id: 'inc_' + ownerKey, owner: ownerKey, type: 'summary', salary: sal, bonus: bon, salaryCategory: salCat, bonusCategory: bonCat, amount: sal + bon });
                 }
                 const summaryList = monthlyDataMap[currentMonth].incomes.filter(i => i && i.type === 'summary');
                 monthlyDataMap[currentMonth].salary = summaryList.reduce((s, i) => s + (Number(i.salary) || 0), 0);
@@ -1821,7 +1667,6 @@
                 return currentMode === 'euna' ? (owner === 'euna' || owner === 'common') : currentMode === 'taejun' ? owner === 'taejun' : true;
             });
             const splitSum = filteredRules.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-            const surplusBalance = totalIn - fixed;
             const emergencyBalance = totalIn - splitSum;
 
             document.getElementById('sum-total-income').innerText = `${totalIn.toLocaleString()} 원`;
@@ -1838,20 +1683,6 @@
                 }).join('') + `<div class="bg-rose-50/60 p-3 rounded-xl border border-rose-200/60 flex justify-between items-center text-xs"><div><div class="flex items-center gap-1.5"><i class="fa-solid fa-piggy-bank text-rose-500 text-xs"></i><span class="font-bold text-slate-800">비상금 / 잉여금 (배분 잔액)</span></div><span class="text-[10px] text-slate-400">현재 모드 수입 - 현재 모드 통장 쪼개기 합계</span></div><span class="text-xs sm:text-sm font-extrabold ${emergencyBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}">${emergencyBalance.toLocaleString()} 원</span></div>`;
             }
             saveToLocalStorage();
-        }
-
-        function saveCurrentBalancesToAssets() {
-            const eunaFin = appData.accounts.filter(a => a.owner === 'euna' && a.isFinance).reduce((s, a) => s + (a.balance || 0), 0);
-            const taejunFin = appData.accounts.filter(a => a.owner === 'taejun' && a.isFinance).reduce((s, a) => s + (a.balance || 0), 0);
-            const commonFin = appData.accounts.filter(a => a.owner === 'common' && a.isFinance).reduce((s, a) => s + (a.balance || 0), 0);
-            const targetMonth = currentMonth;
-            let hist = appData.assetHistory.find(h => h.month === targetMonth);
-            if (hist) { hist.eunaFin = eunaFin; hist.taejunFin = taejunFin; hist.commonFin = commonFin; }
-            else { appData.assetHistory.push({ month: targetMonth, eunaFin, taejunFin, commonFin, re: kbRealEstatePrice, debt: 412000000 }); appData.assetHistory.sort((a, b) => a.month.localeCompare(b.month)); }
-            if (!monthlyDataMap[targetMonth]) monthlyDataMap[targetMonth] = { salary: 0, bonus: 0, expenses: [] };
-            monthlyDataMap[targetMonth].accounts = JSON.parse(JSON.stringify(appData.accounts));
-            saveDataSync();
-            renderAssetManagementDashboard();
         }
 
         function renderCalendar() {
@@ -1874,7 +1705,9 @@
 
         function changeCalendarMonth(delta) {
             calendarDate.setMonth(calendarDate.getMonth() + delta);
-            document.getElementById('selected-month').value = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
+            const nextYm = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
+            const sel = document.getElementById('selected-month');
+            if (sel) sel.value = nextYm;
             loadMonthlyData();
         }
 
@@ -1917,69 +1750,32 @@
             if (scheduleBody) {
                 scheduleBody.innerHTML = filtered.map(s => {
                     const acc = appData.accounts.find(a => a.id === s.accountId);
-                    return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5 font-bold cursor-pointer" ondblclick="editScheduleField(${s.id}, 'day', this)" title="더블클릭하여 날짜 수정">매달 ${s.day}일</td><td class="p-2.5">${getAccountOwnerBadge(s.owner)}</td><td class="p-2.5 font-bold text-indigo-600">${s.category || '기타'}</td><td class="p-2.5 font-bold text-slate-800">${s.title}</td><td class="p-2.5 font-semibold text-slate-600">${acc ? `[${acc.bank || ''}] ${acc.name}` : '-'}</td><td class="p-2.5 text-right font-black text-rose-600 cursor-pointer" ondblclick="editScheduleField(${s.id}, 'amount', this)" title="더블클릭하여 금액 수정">${s.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSchedule(${s.id})" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+                    return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5 font-bold cursor-pointer" ondblclick="editScheduleField(${s.id}, 'day', this)">매달 ${s.day}일</td><td class="p-2.5">${getAccountOwnerBadge(s.owner)}</td><td class="p-2.5 font-bold text-indigo-600">${s.category || '기타'}</td><td class="p-2.5 font-bold text-slate-800">${s.title}</td><td class="p-2.5 font-semibold text-slate-600">${acc ? `[${acc.bank || ''}] ${acc.name}` : '-'}</td><td class="p-2.5 text-right font-black text-rose-600 cursor-pointer" ondblclick="editScheduleField(${s.id}, 'amount', this)">${s.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSchedule(${s.id})" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
                 }).join('');
                 makeTableDraggable('schedule-table-body', appData.schedules, renderSchedules);
             }
         }
 
-
         function editScheduleField(id, field, cellEl) {
             const item = (appData.schedules || []).find(s => s.id === id);
-            if (!item || !cellEl) return;
-            if (cellEl.querySelector('input')) return;
+            if (!item || !cellEl || cellEl.querySelector('input')) return;
             const tr = cellEl.closest('tr');
-            if (tr) {
-                tr.setAttribute('data-editing', 'true');
-                tr.setAttribute('draggable', 'false');
-            }
+            if (tr) { tr.setAttribute('data-editing', 'true'); tr.setAttribute('draggable', 'false'); }
             const input = document.createElement('input');
             input.type = 'number';
-            if (field === 'day') {
-                input.min = '1';
-                input.max = '31';
-                input.value = item.day;
-                input.className = 'w-20 border border-indigo-400 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900 focus:outline-none';
-            } else {
-                input.value = item.amount;
-                input.className = 'w-28 border border-indigo-400 rounded px-1.5 py-0.5 text-xs font-black bg-white text-rose-600 text-right focus:outline-none';
-            }
-
+            if (field === 'day') { input.min = '1'; input.max = '31'; input.value = item.day; input.className = 'w-20 border border-indigo-400 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900'; }
+            else { input.value = item.amount; input.className = 'w-28 border border-indigo-400 rounded px-1.5 py-0.5 text-xs font-black bg-white text-rose-600 text-right'; }
             let committed = false;
             const commit = () => {
-                if (committed) return;
-                committed = true;
+                if (committed) return; committed = true;
                 const val = parseFloat(input.value);
-                if (field === 'day') {
-                    if (!isNaN(val) && val >= 1 && val <= 31) {
-                        item.day = Math.round(val);
-                    }
-                } else {
-                    if (!isNaN(val) && val >= 0) {
-                        item.amount = val;
-                    }
-                }
-                saveDataSync();
-                renderSchedules();
-                renderCalendar();
-                calculateMonthlySummary();
+                if (field === 'day' && !isNaN(val) && val >= 1 && val <= 31) item.day = Math.round(val);
+                if (field === 'amount' && !isNaN(val) && val >= 0) item.amount = val;
+                saveDataSync(); renderSchedules(); renderCalendar(); calculateMonthlySummary();
             };
-
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    commit();
-                } else if (e.key === 'Escape') {
-                    committed = true;
-                    renderSchedules();
-                }
-            });
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') { committed = true; renderSchedules(); } });
             input.addEventListener('blur', commit);
-
-            cellEl.innerHTML = '';
-            cellEl.appendChild(input);
-            input.focus();
-            input.select();
+            cellEl.innerHTML = ''; cellEl.appendChild(input); input.focus(); input.select();
         }
 
         function addScheduleItem() {
@@ -1991,23 +1787,16 @@
 
         function deleteSchedule(id) { appData.schedules = appData.schedules.filter(s => s.id !== id); saveDataSync(); renderSchedules(); renderCalendar(); calculateMonthlySummary(); }
 
-
         function renderSettingsCategories() {
             if (!appData.debtTypes || !appData.debtTypes.length) appData.debtTypes = ['주담대', '신용대출', '기타부채'];
-                if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
+            if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
             const renderChips = (elId, key, badgeClass) => {
                 const el = document.getElementById(elId);
                 if (!el) return;
-                el.innerHTML = (appData[key] || []).map((cat, idx) => `
-                    <span class="inline-flex items-center gap-1 ${badgeClass} px-2.5 py-1 rounded-full text-[11px] font-bold">
-                        ${cat}
-                        <button type="button" onclick="deleteCategoryItem('${key}', ${idx})" class="opacity-60 hover:opacity-100 font-extrabold leading-none" title="삭제">×</button>
-                    </span>
-                `).join('');
+                el.innerHTML = (appData[key] || []).map((cat, idx) => `<span class="inline-flex items-center gap-1 ${badgeClass} px-2.5 py-1 rounded-full text-[11px] font-bold">${cat}<button type="button" onclick="deleteCategoryItem('${key}', ${idx})" class="opacity-60 hover:opacity-100 font-extrabold leading-none">×</button></span>`).join('');
             };
             renderChips('settings-var-cats-list', 'categories', 'bg-amber-100 text-amber-800 border border-amber-200');
             renderChips('settings-fix-cats-list', 'fixedCategories', 'bg-indigo-100 text-indigo-800 border border-indigo-200');
-            if (!appData.incomeCategories || !appData.incomeCategories.length) appData.incomeCategories = ['월급', '부수입/상여금/성과급'];
             renderChips('settings-inc-cats-list', 'incomeCategories', 'bg-emerald-100 text-emerald-800 border border-emerald-200');
             renderChips('settings-debt-cats-list', 'debtTypes', 'bg-rose-100 text-rose-800 border border-rose-200');
         }
@@ -2021,17 +1810,13 @@
             if (appData[key].includes(val)) return alert('이미 등록된 카테고리입니다.');
             appData[key].push(val);
             input.value = '';
-            saveDataSync();
-            renderSettingsCategories();
-            renderAccountSelects();
+            saveDataSync(); renderSettingsCategories(); renderAccountSelects();
         }
 
         function deleteCategoryItem(key, idx) {
             if (!appData[key] || appData[key].length <= 1) return alert('최소 1개의 카테고리는 유지되어야 합니다.');
             appData[key].splice(idx, 1);
-            saveDataSync();
-            renderSettingsCategories();
-            renderAccountSelects();
+            saveDataSync(); renderSettingsCategories(); renderAccountSelects();
         }
 
         function renderSplitRules() {
@@ -2044,55 +1829,29 @@
             });
             body.innerHTML = filteredRules.map(rule => {
                 const acc = appData.accounts.find(a => a.id === rule.accountId);
-                return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5">${getAccountOwnerBadge(acc ? acc.owner : 'common')}</td><td class="p-2.5 font-bold text-indigo-600">${acc ? acc.bank : '-'}</td><td class="p-2.5 font-bold text-slate-800">${acc ? acc.name : (rule.purpose || '-')}</td><td class="p-2.5 text-right font-extrabold text-emerald-700 cursor-pointer" ondblclick="editSplitRuleAmount('${rule.id}', this)" title="더블클릭하여 이체 금액 수정">${rule.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSplitRule('${rule.id}')" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+                return `<tr class="hover:bg-slate-50 transition text-xs"><td class="p-2.5 text-slate-400 cursor-grab"><i class="fa-solid fa-grip-lines"></i></td><td class="p-2.5">${getAccountOwnerBadge(acc ? acc.owner : 'common')}</td><td class="p-2.5 font-bold text-indigo-600">${acc ? acc.bank : '-'}</td><td class="p-2.5 font-bold text-slate-800">${acc ? acc.name : (rule.purpose || '-')}</td><td class="p-2.5 text-right font-extrabold text-emerald-700 cursor-pointer" ondblclick="editSplitRuleAmount('${rule.id}', this)">${rule.amount.toLocaleString()} 원</td><td class="p-2.5 text-center"><button onclick="deleteSplitRule('${rule.id}')" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
             }).join('');
             makeTableDraggable('split-rules-list-body', appData.splitRules, renderSplitRules);
         }
 
-
         function editSplitRuleAmount(ruleId, cellEl) {
             const rule = (appData.splitRules || []).find(r => r.id === ruleId);
-            if (!rule || !cellEl) return;
-            if (cellEl.querySelector('input')) return;
+            if (!rule || !cellEl || cellEl.querySelector('input')) return;
             const tr = cellEl.closest('tr');
-            if (tr) {
-                tr.setAttribute('data-editing', 'true');
-                tr.setAttribute('draggable', 'false');
-            }
+            if (tr) { tr.setAttribute('data-editing', 'true'); tr.setAttribute('draggable', 'false'); }
             const input = document.createElement('input');
-            input.type = 'number';
-            input.min = '0';
-            input.value = rule.amount;
-            input.className = 'w-28 border border-emerald-500 rounded px-1.5 py-0.5 text-xs font-extrabold bg-white text-emerald-700 text-right focus:outline-none';
-
+            input.type = 'number'; input.min = '0'; input.value = rule.amount;
+            input.className = 'w-28 border border-emerald-500 rounded px-1.5 py-0.5 text-xs font-extrabold bg-white text-emerald-700 text-right';
             let committed = false;
             const commit = () => {
-                if (committed) return;
-                committed = true;
+                if (committed) return; committed = true;
                 const val = parseFloat(input.value);
-                if (!isNaN(val) && val >= 0) {
-                    rule.amount = val;
-                }
-                saveDataSync();
-                renderSplitRules();
-                calculateMonthlySummary();
+                if (!isNaN(val) && val >= 0) rule.amount = val;
+                saveDataSync(); renderSplitRules(); calculateMonthlySummary();
             };
-
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    commit();
-                } else if (e.key === 'Escape') {
-                    committed = true;
-                    renderSplitRules();
-                }
-            });
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') { committed = true; renderSplitRules(); } });
             input.addEventListener('blur', commit);
-
-            cellEl.innerHTML = '';
-            cellEl.appendChild(input);
-            input.focus();
-            input.select();
+            cellEl.innerHTML = ''; cellEl.appendChild(input); input.focus(); input.select();
         }
 
         function addSplitRule() {
@@ -2216,43 +1975,16 @@
             renderReviewComparisonChart();
         }
 
-        function addReviewComparisonMonth() {
-            const picker = document.getElementById('review-target-month-picker');
-            if (!picker || !picker.value) return;
-            picker.dataset.userPicked = 'true';
-            if (!reviewCompareMonths.includes(picker.value)) { reviewCompareMonths.push(picker.value); reviewCompareMonths.sort(); }
-            const periodMonths = getReviewTrendMonths();
-            if (periodMonths.length) reviewCompareMonths = periodMonths;
-            const sEl = document.getElementById('review-trend-start-month');
-            const eEl = document.getElementById('review-trend-end-month');
-            if (sEl && !sEl.dataset.userSet && periodMonths.length) sEl.value = periodMonths[0];
-            if (eEl && !eEl.dataset.userSet && periodMonths.length) eEl.value = periodMonths[periodMonths.length - 1];
-            renderReviewMonthChips(); renderReviewComparisonChart();
-        }
-
-        function removeReviewComparisonMonth(monthStr) {
-            reviewCompareMonths = reviewCompareMonths.filter(m => m !== monthStr);
-            renderReviewMonthChips(); renderReviewComparisonChart();
-        }
-
-        function renderReviewMonthChips() {
-            const chipContainer = document.getElementById('review-selected-month-chips');
-            if (!chipContainer) return;
-            chipContainer.innerHTML = reviewCompareMonths.length ? reviewCompareMonths.map(m => `<span class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200/80 px-3 py-1 rounded-full text-xs font-bold">${formatDateShort(m)}<button type="button" onclick="removeReviewComparisonMonth('${m}')" class="text-indigo-400 hover:text-indigo-700 font-extrabold leading-none" title="비교에서 제거">×</button></span>`).join('') : `<span class="text-[11px] text-slate-400 font-medium">비교할 월을 추가하세요.</span>`;
-        }
-
         function renderReviewDashboard() {
+            const { reviewMonth } = getViewMonths(currentMonth);
+            syncMonthLabels();
             const isMatchOwner = (owner) => currentMode === 'euna' ? (owner === 'euna' || owner === 'common') : currentMode === 'taejun' ? owner === 'taejun' : true;
-            const md = monthlyDataMap[currentMonth] || {};
-            const sal = parseFloat(document.getElementById('input-salary')?.value) || (md.salary || 0);
-            const bon = parseFloat(document.getElementById('input-bonus')?.value) || (md.bonus || 0);
+            const md = monthlyDataMap[reviewMonth] || {};
 
-            const totalIn = getModeIncomeForMonth(currentMonth, currentMode);
-
+            const totalIn = getModeIncomeForMonth(reviewMonth, currentMode);
             const fixed = (appData.schedules || []).filter(s => isMatchOwner(s.owner)).reduce((sum, s) => sum + (s.amount || 0), 0);
-            const varExpenses = (appData.expenses || []).filter(e => isMatchOwner(e.owner));
+            const varExpenses = (md.expenses || []).filter(e => isMatchOwner(e.owner));
             const variable = varExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
-            const totalExp = fixed + variable;
 
             const filteredRules = (appData.splitRules || []).filter(r => {
                 const acc = (appData.accounts || []).find(a => a.id === r.accountId);
@@ -2292,8 +2024,8 @@
             const varRateEl = document.getElementById('rev-variable-expense-rate');
             if (varRateEl) varRateEl.innerText = `${variableExpenseRate.toFixed(1)} %`;
 
-            const prevMonthStr = getPrevMonth(currentMonth);
-            const currNetAsset = getModeNetAssetForMonth(currentMonth);
+            const prevMonthStr = getPrevMonth(reviewMonth);
+            const currNetAsset = getModeNetAssetForMonth(reviewMonth);
             const prevNetAsset = getModeNetAssetForMonth(prevMonthStr);
             const netAssetDiff = currNetAsset - prevNetAsset;
             const netAssetDiffRate = prevNetAsset !== 0 ? ((netAssetDiff / Math.abs(prevNetAsset)) * 100) : 0;
@@ -2307,7 +2039,8 @@
                 revDiffRateEl.innerText = `${netAssetDiffRate >= 0 ? '+' : ''}${netAssetDiffRate.toFixed(1)} %`;
                 revDiffRateEl.className = `text-[10px] font-bold ${netAssetDiffRate < 0 ? 'text-rose-500' : 'text-emerald-500'}`;
             }
-            const gapAmount = targetEmergency - actualEmergency; // == variable
+
+            const gapAmount = targetEmergency - actualEmergency;
             const targetSavingsRate = totalIn > 0 ? ((targetEmergency / totalIn) * 100) : 0;
             const actualSavingsRate = totalIn > 0 ? ((actualEmergency / totalIn) * 100) : 0;
 
@@ -2344,13 +2077,11 @@
             }
 
             if (typeof renderAccountBalances === 'function') renderAccountBalances();
-            renderReviewMonthChips(); renderReviewComparisonChart(); loadReflectionInputsForCurrentMonth();
+            renderReviewComparisonChart();
+            loadReflectionInputsForCurrentMonth(reviewMonth);
         }
-        
+
         function getModeNetAssetForMonth(monthStr) {
-            if (typeof getAssetHistoryNetAsset === 'function') {
-                return getAssetHistoryNetAsset(monthStr, currentMode);
-            }
             const hist = (appData.assetHistory || []).find(h => h.month === monthStr);
             if (!hist) return 0;
             if (currentMode === 'euna') return Number(hist.eunaFin || 0);
@@ -2358,7 +2089,6 @@
             return Number(hist.eunaFin || 0) + Number(hist.taejunFin || 0) + Number(hist.commonFin || 0);
         }
 
-        
         function getReviewTrendMonths() {
             const startEl = document.getElementById('review-trend-start-month');
             const endEl = document.getElementById('review-trend-end-month');
@@ -2376,11 +2106,12 @@
             if (!filtered.length && currentMonth) filtered = [currentMonth];
             return filtered;
         }
+
         function onReviewTrendPeriodChange() {
             reviewCompareMonths = getReviewTrendMonths();
-            renderReviewMonthChips();
             renderReviewComparisonChart();
         }
+
         function setReviewTrendPreset(preset) {
             const startEl = document.getElementById('review-trend-start-month');
             const endEl = document.getElementById('review-trend-end-month');
@@ -2395,19 +2126,10 @@
                 const d = new Date(y, (m - 1) + delta, 1);
                 return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
             };
-            if (preset === 'all') {
-                if (startEl) startEl.value = allKeys[0] || '2026-01';
-                if (endEl) endEl.value = allKeys[allKeys.length - 1] || anchor;
-            } else if (preset === '3m') {
-                if (startEl) startEl.value = shiftMonth(ay, am, -2);
-                if (endEl) endEl.value = anchor;
-            } else if (preset === '6m') {
-                if (startEl) startEl.value = shiftMonth(ay, am, -5);
-                if (endEl) endEl.value = anchor;
-            } else if (preset === '1y') {
-                if (startEl) startEl.value = shiftMonth(ay, am, -11);
-                if (endEl) endEl.value = anchor;
-            }
+            if (preset === 'all') { if (startEl) startEl.value = allKeys[0] || '2026-01'; if (endEl) endEl.value = allKeys[allKeys.length - 1] || anchor; }
+            else if (preset === '3m') { if (startEl) startEl.value = shiftMonth(ay, am, -2); if (endEl) endEl.value = anchor; }
+            else if (preset === '6m') { if (startEl) startEl.value = shiftMonth(ay, am, -5); if (endEl) endEl.value = anchor; }
+            else if (preset === '1y') { if (startEl) startEl.value = shiftMonth(ay, am, -11); if (endEl) endEl.value = anchor; }
             onReviewTrendPeriodChange();
         }
 
@@ -2425,102 +2147,65 @@
                 const md = monthlyDataMap[m] || {};
                 const data = categories.map((cat, catIdx) => {
                     if (isIncome) {
-                        const sal = Number(md.salary) || 0;
-                        const bon = Number(md.bonus) || 0;
-                        const salCat = (md.salaryCategory || '').trim();
-                        const bonCat = (md.bonusCategory || '').trim();
+                        const sal = Number(md.salary) || 0, bon = Number(md.bonus) || 0;
+                        const salCat = (md.salaryCategory || '').trim(), bonCat = (md.bonusCategory || '').trim();
                         let sum = 0;
-                        if (salCat) {
-                            if (salCat === cat) sum += sal;
-                        } else if (catIdx === 0 || cat === '월급') {
-                            sum += sal;
-                        }
-                        if (bonCat) {
-                            if (bonCat === cat) sum += bon;
-                        } else if (catIdx === 1 || cat === '부수입/상여금/성과급' || cat === '부수입') {
-                            sum += bon;
-                        }
+                        if (salCat) { if (salCat === cat) sum += sal; } else if (catIdx === 0 || cat === '월급') { sum += sal; }
+                        if (bonCat) { if (bonCat === cat) sum += bon; } else if (catIdx === 1 || cat === '부수입/상여금/성과급' || cat === '부수입') { sum += bon; }
                         if (Array.isArray(md.incomes)) {
                             md.incomes.forEach(inc => {
-                                if (inc && inc.type !== 'summary' && inc.category === cat && matchOwner(inc.owner || 'common')) {
-                                    sum += Number(inc.amount) || 0;
-                                }
+                                if (inc && inc.type !== 'summary' && inc.category === cat && matchOwner(inc.owner || 'common')) sum += Number(inc.amount) || 0;
                             });
                         }
                         return sum;
                     }
-                    if (reviewExpType === 'variable') {
-                        return (md.expenses || []).filter(e => e.category === cat && matchOwner(e.owner)).reduce((s, e) => s + (e.amount || 0), 0);
-                    }
+                    if (reviewExpType === 'variable') return (md.expenses || []).filter(e => e.category === cat && matchOwner(e.owner)).reduce((s, e) => s + (e.amount || 0), 0);
                     return appData.schedules.filter(s => s.category === cat && matchOwner(s.owner)).reduce((s, sc) => s + (sc.amount || 0), 0);
                 });
-                return {
-                    label: formatDateShort(m),
-                    data,
-                    backgroundColor: palette[idx % palette.length],
-                    borderRadius: 4,
-                    maxBarThickness: 36
-                };
+                return { label: formatDateShort(m), data, backgroundColor: palette[idx % palette.length], borderRadius: 4, maxBarThickness: 36 };
             });
             reviewComparisonChart = new Chart(ctx.getContext('2d'), { type: 'bar', data: { labels: categories, datasets }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } } });
         }
 
-
         function isReviewPeriodOpen(monthStr) {
             if (!monthStr || !monthStr.includes('-')) return true;
             const [yr, mo] = monthStr.split('-').map(Number);
-            const unlockDate = new Date(yr, mo, 15); // 다음 달 15일 00:00
+            const unlockDate = new Date(yr, mo, 15);
             const now = new Date();
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             return today >= unlockDate;
         }
 
-        function handleReviewTabAccess() {
-            const revPicker = document.getElementById('review-selected-month');
-            if (revPicker) revPicker.value = currentMonth;
-            if (!isReviewPeriodOpen(currentMonth)) {
-                const [, mo] = currentMonth.split('-').map(Number);
-                const ok = confirm(`아직 월간 리뷰하는 날이 아닙니다. 조회만 하시겠습니까? (매달 월급 받기 전 날 리뷰)`);
-                if (!ok) {
-                    switchTab('monthly');
-                    return false;
-                }
-            }
-            return true;
-        }
-
         function loadReviewMonthData() {
             const revPicker = document.getElementById('review-selected-month');
             if (!revPicker || !revPicker.value) return;
-            const targetMonth = revPicker.value;
-            const mainPicker = document.getElementById('selected-month');
-            if (mainPicker) mainPicker.value = targetMonth;
-            loadMonthlyData();
-            if (!isReviewPeriodOpen(targetMonth)) {
-                const [, mo] = targetMonth.split('-').map(Number);
-                const ok = confirm(`아직 월간 리뷰하는 날이 아닙니다. 조회만 하시겠습니까? (매달 월급 받기 전 날 리뷰)`);
-                if (!ok) {
-                    switchTab('monthly');
-                    return;
-                }
-            }
+            const queriedReviewMonth = revPicker.value;
+            setLedgerMonthFromTab('review', queriedReviewMonth);
+            ensureMonthEntry(currentMonth);
+            appData.accounts = monthlyDataMap[currentMonth].accounts || appData.accounts;
+            appData.expenses = monthlyDataMap[currentMonth].expenses || [];
             renderReviewDashboard();
+            renderAccountBalances();
+            calculateMonthlySummary();
+            renderCalendar();
+            renderVariableExpenses();
+            if (!document.getElementById('tab-asset-mgmt')?.classList.contains('hidden')) renderAssetManagementDashboard();
         }
 
-        function loadReflectionInputsForCurrentMonth() {
+        function loadReflectionInputsForCurrentMonth(targetMonth = getViewMonths(currentMonth).reviewMonth) {
             if (!appData.reflections) appData.reflections = {};
-            const rec = appData.reflections[currentMonth] || { nextGoals: ['', '', ''], eunaReview: '', taejunReview: '', checkedPrevGoals: [] };
+            const rec = appData.reflections[targetMonth] || { nextGoals: ['', '', ''], eunaReview: '', taejunReview: '', checkedPrevGoals: [] };
             document.getElementById('next-goal-1').value = rec.nextGoals?.[0] || '';
             document.getElementById('next-goal-2').value = rec.nextGoals?.[1] || '';
             document.getElementById('next-goal-3').value = rec.nextGoals?.[2] || '';
             document.getElementById('euna-one-line-review').value = rec.eunaReview || '';
             document.getElementById('taejun-one-line-review').value = rec.taejunReview || '';
-            const prevMonthStr = getPrevMonth(currentMonth);
+            const prevMonthStr = getPrevMonth(targetMonth);
             const prevMonthNum = Number(prevMonthStr.split('-')[1]);
             const prevTitleEl = document.getElementById('prev-checklist-title');
             if (prevTitleEl) prevTitleEl.innerText = `${prevMonthNum}월 다짐 점검`;
             document.getElementById('prev-checklist-month-tag').innerText = `[${prevMonthStr} 기준]`;
-            if (loadedChecklistSourceMonth === currentMonth) renderPreviousResolutionChecklist(currentMonth, rec.checkedPrevGoals || []);
+            if (loadedChecklistSourceMonth === targetMonth) renderPreviousResolutionChecklist(targetMonth, rec.checkedPrevGoals || []);
             else renderEmptyPreviousChecklist();
         }
 
@@ -2530,10 +2215,11 @@
         }
 
         function loadPreviousMonthResolutions() {
-            const prevMonthStr = getPrevMonth(currentMonth), goals = (appData.reflections?.[prevMonthStr]?.nextGoals || []).filter(g => g && g.trim() !== '');
+            const { reviewMonth } = getViewMonths(currentMonth);
+            const prevMonthStr = getPrevMonth(reviewMonth), goals = (appData.reflections?.[prevMonthStr]?.nextGoals || []).filter(g => g && g.trim() !== '');
             if (!goals.length) { loadedChecklistSourceMonth = null; renderEmptyPreviousChecklist(); alert(`${formatDateShort(prevMonthStr)}에 저장된 다음 달 다짐이 없습니다.`); return; }
-            loadedChecklistSourceMonth = currentMonth;
-            renderPreviousResolutionChecklist(prevMonthStr, appData.reflections?.[currentMonth]?.checkedPrevGoals || []);
+            loadedChecklistSourceMonth = reviewMonth;
+            renderPreviousResolutionChecklist(prevMonthStr, appData.reflections?.[reviewMonth]?.checkedPrevGoals || []);
         }
 
         function renderPreviousResolutionChecklist(sourceMonthStr, checkedIndices) {
@@ -2546,9 +2232,10 @@
         }
 
         function saveMonthlyReflection() {
+            const { reviewMonth } = getViewMonths(currentMonth);
             if (!appData.reflections) appData.reflections = {};
             const checkedPrevGoals = Array.from(document.querySelectorAll('#prev-resolution-checklist-body input[type="checkbox"]:checked')).map(cb => parseInt(cb.getAttribute('data-goal-idx')));
-            appData.reflections[currentMonth] = {
+            appData.reflections[reviewMonth] = {
                 nextGoals: [document.getElementById('next-goal-1').value.trim(), document.getElementById('next-goal-2').value.trim(), document.getElementById('next-goal-3').value.trim()],
                 eunaReview: document.getElementById('euna-one-line-review').value.trim(),
                 taejunReview: document.getElementById('taejun-one-line-review').value.trim(),
@@ -2556,8 +2243,8 @@
                 updatedAt: new Date().toISOString()
             };
             saveDataSync();
-            if (loadedChecklistSourceMonth === currentMonth) renderPreviousResolutionChecklist(getPrevMonth(currentMonth), checkedPrevGoals);
-            alert(`${formatDateShort(currentMonth)} 회고 및 다음 달 다짐이 저장되었습니다.`);
+            if (loadedChecklistSourceMonth === reviewMonth) renderPreviousResolutionChecklist(getPrevMonth(reviewMonth), checkedPrevGoals);
+            alert(`${formatDateShort(reviewMonth)} 회고 및 다음 달 다짐이 저장되었습니다.`);
         }
 
         function updateKBRealEstatePrice() {
@@ -2570,7 +2257,7 @@
             }
         }
 
-        function updateAssetGoalCalculation() {
+        function updateAssetGoalCalculation(targetMonth = getViewMonths(currentMonth).assetMonth) {
             if (!appData.assetTargetsByMode) appData.assetTargetsByMode = { all: 300000000, euna: 200000000, taejun: 100000000 };
             const targetInput = document.getElementById('annual-asset-target');
             if (targetInput && document.activeElement === targetInput) {
@@ -2580,10 +2267,13 @@
                 targetInput.value = appData.assetTargetsByMode[currentMode] ?? 300000000;
             }
             const targetVal = parseFloat(appData.assetTargetsByMode[currentMode]) || 0;
-            const filteredAccounts = (appData.accounts || []).filter(a => currentMode === 'euna' ? a.owner === 'euna' : currentMode === 'taejun' ? a.owner === 'taejun' : true);
+            const sourceAccounts = (monthlyDataMap[targetMonth] && Array.isArray(monthlyDataMap[targetMonth].accounts))
+                ? monthlyDataMap[targetMonth].accounts
+                : (appData.accounts || []);
+            const filteredAccounts = sourceAccounts.filter(a => currentMode === 'euna' ? a.owner === 'euna' : currentMode === 'taejun' ? a.owner === 'taejun' : true);
             const net = filteredAccounts.filter(a => a.isFinance).reduce((s, a) => s + (a.balance || 0), 0) + filteredAccounts.filter(a => a.isPension).reduce((s, a) => s + (a.balance || 0), 0);
             const modeLabel = currentMode === 'euna' ? '은아' : currentMode === 'taejun' ? '태준' : '합산';
-            document.getElementById('asset-target-month-label').innerText = `${formatDateShort(currentMonth)} ${modeLabel} 기준 순자산`;
+            document.getElementById('asset-target-month-label').innerText = `${formatDateShort(targetMonth)} ${modeLabel} 기준 순자산`;
             document.getElementById('asset-target-current-val').innerText = `₩${net.toLocaleString()}`;
             const rate = targetVal > 0 ? Math.max(0, (net / targetVal) * 100) : 0;
             document.getElementById('asset-target-rate').innerText = `${rate.toFixed(1)}%`;
@@ -2616,7 +2306,6 @@
             }
         }
 
-
         function getDebtMethodLabel(method) {
             if (method === 'equal_p') return '원금균등상환';
             if (method === 'bullet') return '만기일시상환';
@@ -2636,10 +2325,8 @@
             let totalInterest = 0;
 
             if (method === 'equal_pi') {
-                if (r === 0) {
-                    monthlyPayment = Math.round(principal / n);
-                    totalInterest = 0;
-                } else {
+                if (r === 0) { monthlyPayment = Math.round(principal / n); totalInterest = 0; }
+                else {
                     const factor = Math.pow(1 + r, n);
                     monthlyPayment = Math.round(principal * (r * factor) / (factor - 1));
                     totalInterest = Math.max(0, monthlyPayment * n - principal);
@@ -2674,29 +2361,14 @@
 
             if (!appData.debts) appData.debts = [];
             const owner = currentMode === 'all' ? 'common' : currentMode;
-            appData.debts.push({
-                id: Date.now(),
-                owner,
-                type,
-                name,
-                method,
-                principal,
-                remaining,
-                rate,
-                termMonths,
-                elapsedMonths
-            });
-            saveDataSync();
-            renderDebtManagement();
-            document.getElementById('debt-name').value = '';
-            document.getElementById('debt-principal').value = '';
-            document.getElementById('debt-remaining').value = '';
+            appData.debts.push({ id: Date.now(), owner, type, name, method, principal, remaining, rate, termMonths, elapsedMonths });
+            saveDataSync(); renderDebtManagement();
+            document.getElementById('debt-name').value = ''; document.getElementById('debt-principal').value = ''; document.getElementById('debt-remaining').value = '';
         }
 
         function deleteDebtItem(id) {
             appData.debts = (appData.debts || []).filter(d => d.id !== id);
-            saveDataSync();
-            renderDebtManagement();
+            saveDataSync(); renderDebtManagement();
         }
 
         function renderDebtManagement() {
@@ -2735,13 +2407,7 @@
                             <table class="w-full text-left text-xs border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-bold">
-                                        <th class="p-2.5">총 대출액</th>
-                                        <th class="p-2.5">이자율</th>
-                                        <th class="p-2.5">월 원금</th>
-                                        <th class="p-2.5">월 이자</th>
-                                        <th class="p-2.5">월 총 납부액</th>
-                                        <th class="p-2.5">남은 원금</th>
-                                        <th class="p-2.5">상환기간</th>
+                                        <th class="p-2.5">총 대출액</th><th class="p-2.5">이자율</th><th class="p-2.5">월 원금</th><th class="p-2.5">월 이자</th><th class="p-2.5">월 총 납부액</th><th class="p-2.5">남은 원금</th><th class="p-2.5">상환기간</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -2780,7 +2446,8 @@
             connectGoogleSheetsWithConfig(activeConfig, false);
 
             const today = new Date();
-            document.getElementById('selected-month').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+            const currentYm = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+            setLedgerMonthFromTab('monthly', currentYm);
             loadMonthlyData();
             updateScheduleAccountSelect();
             renderSplitRules();
